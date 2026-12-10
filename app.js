@@ -1,5 +1,6 @@
 const JSONBIN_BIN_ID = "6b1b19b19ae09061bba645d0";
-const JSONBIN_MASTER_KEY = "$2a$10$XTuNq96tA8AnOPGwB3ydVO.FCoXHcLcmAQwpcDw/Fm7bImQgNM3Yq";
+const JSONBIN_ACCESS_KEY_ID = "6b1b1e5b9ae09061bba64c6f";
+const JSONBIN_ACCESS_KEY = "$2a$10$1zLKiJ4n0fF1q/tXrNceUO.Yr4m6av1z2IDBU.a6eChLMy7BIbtGy";
 const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
 
 const AUTH_WEBHOOK_URL = "https://discord.com/api/webhooks/1580327015871938681/wfhRf94-6lI5yjWgcFS9GGEY8Op-jb0mDoOrWIouZQHhpUrc8pmwMGQ74-eQl3YK9DZA";
@@ -33,24 +34,32 @@ async function hashText(text) {
     .join("");
 }
 
+function normalizeBinPayload(raw) {
+  const root = raw && typeof raw === "object" && raw.record ? raw.record : raw;
+  const safe = root && typeof root === "object" ? root : {};
+  return {
+    ...defaultBinData(),
+    ...safe,
+    site: { ...defaultBinData().site, ...(safe.site || {}) },
+    users: safe.users || {},
+    discord_ids: safe.discord_ids || {},
+    tiktok_cache: safe.tiktok_cache || {},
+    custom_sites: safe.custom_sites || {}
+  };
+}
+
 async function fetchBinData() {
-  const res = await fetch(`${JSONBIN_URL}/latest`, {
+  const res = await fetch(`${JSONBIN_URL}/latest?meta=false`, {
+    method: "GET",
     headers: {
-      "X-Master-Key": JSONBIN_MASTER_KEY,
-      "X-Bin-Meta": "false"
+      "X-Access-Key": JSONBIN_ACCESS_KEY
     }
   });
-  if (!res.ok) throw new Error("JSONBin okuma hatası: " + res.status);
+  if (!res.ok) {
+    throw new Error("JSONBin okuma hatası: " + res.status);
+  }
   const data = await res.json();
-  binState = {
-    ...defaultBinData(),
-    ...(data || {}),
-    site: { ...defaultBinData().site, ...((data && data.site) || {}) },
-    users: (data && data.users) || {},
-    discord_ids: (data && data.discord_ids) || {},
-    tiktok_cache: (data && data.tiktok_cache) || {},
-    custom_sites: (data && data.custom_sites) || {}
-  };
+  binState = normalizeBinPayload(data);
   applySiteSettings();
   return binState;
 }
@@ -61,11 +70,13 @@ async function saveBinData() {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
-      "X-Master-Key": JSONBIN_MASTER_KEY
+      "X-Access-Key": JSONBIN_ACCESS_KEY
     },
     body: JSON.stringify(binState)
   });
-  if (!res.ok) throw new Error("JSONBin kayıt hatası: " + res.status);
+  if (!res.ok) {
+    throw new Error(`JSONBin kayıt hatası: ${res.status} (Access Key yazma iznini kontrol et)`);
+  }
   return true;
 }
 
@@ -249,9 +260,10 @@ document.getElementById("authVerifyForm").addEventListener("submit", async (e) =
 
   try {
     await fetchBinData();
-    if (pendingAuth.mode === "register") {
-      binState.users[pendingAuth.username] = {
-        password_hash: pendingAuth.passHash,
+    const authData = pendingAuth;
+    if (authData.mode === "register") {
+      binState.users[authData.username] = {
+        password_hash: authData.passHash,
         role: "member",
         premium: false,
         banned: false,
@@ -261,9 +273,9 @@ document.getElementById("authVerifyForm").addEventListener("submit", async (e) =
       await saveBinData();
     }
 
-    const userObj = binState.users[pendingAuth.username];
+    const userObj = binState.users[authData.username];
     currentUser = {
-      username: pendingAuth.username,
+      username: authData.username,
       role: userObj.role || "member",
       premium: Boolean(userObj.premium)
     };
@@ -274,7 +286,7 @@ document.getElementById("authVerifyForm").addEventListener("submit", async (e) =
     document.getElementById("authCredentialsForm").classList.remove("hidden");
     document.getElementById("verifyCodeInput").value = "";
     syncSessionUI();
-    await logAction(`Panele giriş yaptı (${pendingAuth ? "kayıt/giriş" : "oturum"}).`);
+    await logAction(`Panele giriş yaptı (${authData.mode}).`);
   } catch (err) {
     msgEl.textContent = "Doğrulama sırasında hata: " + err.message;
   }
