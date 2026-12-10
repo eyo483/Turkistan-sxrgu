@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TÜRKİSTAN SYSTEMS | OSINT & Sistem Paneli</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <div id="banScreen" class="ban-overlay hidden">
+    <div class="ban-card">
+      <div class="ban-badge">ERİŞİM ENGELLENDİ</div>
+      <h1>BAN YEDİNİZ</h1>
+      <p id="banReasonText">Sistem kuralları ihlali nedeniyle hesabınız veya erişiminiz askıya alındı.</p>
+      <a href="https://discord.gg/AZBmBjEcwn" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+        Destek Sunucusu
+      </a>
+    </div>
+  </div>
+
+  <div id="appShell" class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <div>
+          <div class="brand-title">TÜRKİSTAN SYSTEMS</div>
+          <div id="announcementBar" class="brand-sub">Sistem yükleniyor...</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <a id="supportLinkTop" href="https://discord.gg/AZBmBjEcwn" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+          Destek Sunucusu
+        </a>
+        <div id="sessionBox" class="session-box hidden">
+          <span id="currentUserBadge" class="user-pill"></span>
+          <span id="roleBadge" class="role-pill"></span>
+          <button id="logoutBtn" class="btn btn-danger btn-sm">Çıkış</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- GİRİŞ / KAYIT VE DOĞRULAMA EKRANI -->
+    <section id="authSection" class="auth-wrapper">
+      <div class="glass-card auth-card">
+        <div class="auth-tabs">
+          <button id="tabLogin" class="tab-btn active" data-mode="login">Giriş Yap</button>
+          <button id="tabRegister" class="tab-btn" data-mode="register">Kayıt Ol</button>
+        </div>
+
+        <form id="authCredentialsForm" class="form-stack">
+          <div class="input-group">
+            <label for="authUsername">Kullanıcı Adı</label>
+            <input type="text" id="authUsername" placeholder="Örn: turkistan_user" required minlength="3" />
+          </div>
+          <div class="input-group">
+            <label for="authPassword">Şifre</label>
+            <input type="password" id="authPassword" placeholder="Şifrenizi girin" required minlength="4" />
+          </div>
+          <button type="submit" id="sendCodeBtn" class="btn btn-primary btn-full">
+            Doğrulama Kodu Gönder
+          </button>
+        </form>
+
+        <form id="authVerifyForm" class="form-stack hidden">
+          <div class="info-banner">
+            Doğrulama kodu Discord webhook kanalına gönderildi. Kodun başlığında <strong id="pendingUserLabel"></strong> yer alır.
+          </div>
+          <div class="input-group">
+            <label for="verifyCodeInput">6 Haneli Doğrulama Kodu</label>
+            <input type="text" id="verifyCodeInput" placeholder="Örn: 482910" required maxlength="10" />
+          </div>
+          <div class="row-gap">
+            <button type="submit" class="btn btn-primary btn-full">Kodu Onayla ve Gir</button>
+            <button type="button" id="backToCredsBtn" class="btn btn-ghost">Geri</button>
+          </div>
+        </form>
+
+        <div id="authMessage" class="status-msg"></div>
+      </div>
+    </section>
+
+    <!-- ANA PANEL -->
+    <main id="dashboardSection" class="dashboard-layout hidden">
+      <aside class="sidebar glass-card">
+        <div class="sidebar-label">GENEL İŞLEMLER</div>
+        <nav class="nav-list">
+          <button class="nav-item active" data-menu="ip">IP Sorgu</button>
+          <button class="nav-item" data-menu="phone">Telefon Bilgi</button>
+          <button class="nav-item" data-menu="username">Kullanıcı Adı Tarama</button>
+          <button class="nav-item" data-menu="discord">Discord ID Sorgu</button>
+          <button class="nav-item" data-menu="tiktok">TikTok Sorgu</button>
+          <button class="nav-item" data-menu="snipe">Discord Davet Kontrol</button>
+        </nav>
+
+        <div class="sidebar-label">PREMİUM MENÜ</div>
+        <nav class="nav-list">
+          <button class="nav-item premium-nav" data-menu="code-gen">
+            İstediğiniz Kodlar (.txt) <span class="mini-tag">PREMİUM</span>
+          </button>
+          <button class="nav-item premium-nav" data-menu="custom-site">
+            Özel Site Aç & Yönet <span class="mini-tag">PREMİUM</span>
+          </button>
+        </nav>
+
+        <div id="adminNavGroup" class="hidden">
+          <div class="sidebar-label">ADMİN PANELİ</div>
+          <nav class="nav-list">
+            <button class="nav-item admin-nav" data-menu="admin-ids">
+              Discord ID Ekle <span class="mini-tag admin-tag">ADMİN</span>
+            </button>
+            <button class="nav-item admin-nav" data-menu="admin-sites">
+              Özel Site Kapat / Sil <span class="mini-tag admin-tag">ADMİN</span>
+            </button>
+          </nav>
+        </div>
+      </aside>
+
+      <section class="content-area">
+        <!-- 1. IP SORGU -->
+        <div id="menu-ip" class="panel-view active glass-card">
+          <div class="panel-header">
+            <h2>IP Sorgu</h2>
+            <p>Hedef veya kendi IP adresinin coğrafi, ağ ve ASN detaylarını getirir.</p>
+          </div>
+          <div class="row-gap">
+            <input type="text" id="ipInput" placeholder="IP adresi girin (boş bırakırsanız kendi IP'niz sorgulanır)" />
+            <button id="ipSearchBtn" class="btn btn-primary">Sorgula</button>
+            <button id="myIpBtn" class="btn btn-ghost">Kendi IP'm</button>
+          </div>
+          <div id="ipResult" class="result-box"></div>
+        </div>
+
+        <!-- 2. TELEFON BİLGİ -->
+        <div id="menu-phone" class="panel-view glass-card">
+          <div class="panel-header">
+            <h2>Telefon Numarası Analizi</h2>
+            <p>Uluslararası format (+90..., +62... vb.) üzerinden ülke, bölge, saat dilimi ve hat türü bilgisi çıkarır.</p>
+          </div>
+          <div class="row-gap">
+            <input type="text" id="phoneInput" placeholder="Örn: +905551234567" />
+            <button id="phoneSearchBtn" class="btn btn-primary">Analiz Et</button>
+          </div>
+          <div id="phoneResult" class="result-box"></div>
+        </div>
+
+        <!-- 3. KULLANICI ADI TARAMA -->
+        <div id="menu-username" class="panel-view glass-card">
+          <div class="panel-header">
+            <h2>Kullanıcı Adı Tarama</h2>
+            <p>Girilen kullanıcı adını açık platform profillerinde tarar.</p>
+          </div>
+          <div class="row-gap">
+            <input type="text" id="usernameSearchInput" placeholder="Kullanıcı adı girin" />
+            <button id="usernameSearchBtn" class="btn btn-primary">Tara</button>
+          </div>
+          <div id="usernameResult" class="result-box"></div>
+        </div>
+
+        <!-- 4. DİSCORD ID SORGU -->
+        <div id="menu-discord" class="panel-view glass-card">
+          <div class="panel-header">
+            <h2>Discord ID Sorgu</h2>
+            <p>Snowflake ID'den hesap oluşturma tarihini hesaplar ve adminlerin eklediği kayıtlı bilgileri getirir.</p>
+          </div>
+          <div class="row-gap">
+            <input type="text" id="discordIdInput" placeholder="Discord ID girin (Örn: 789123456789012345)" />
+            <button id="discordIdSearchBtn" class="btn btn-primary">ID Sorgula</button>
+          </div>
+          <div id="discordIdResult" class="result-box"></div>
+        </div>
+
+        <!-- 5. TİKTOK SORGU -->
+        <div id="menu-tiktok" class="panel-view glass-card">
+          <div class="panel-header">
+            <h2>TikTok Kullanıcı Sorgu</h2>
+            <p>Kullanıcı adını girerek profil bilgilerini, ülke/bölge verisini ve istatistikleri görüntüler.</p>
+          </div>
+          <div class="row-gap">
+            <input type="text" id="tiktokInput" placeholder="Örn: eyo_pasha15" />
+            <button id="tiktokSearchBtn" class="btn btn-primary">Veri Çek</button>
+          </div>
+          <div id="tiktokResult" class="result-box"></div>
+        </div>
+
+        <!-- 6. DİSCORD DAVET KONTROL -->
+        <div id="menu-snipe" class="panel-view glass-card">
+          <div class="panel-header">
+            <h2>Discord Davet Kodu Kontrol</h2>
+            <p>Belirtilen davet kodunun aktif olup olmadığını ve varsa sunucu bilgilerini gösterir.</p>
+          </div>
+          <div class="row-gap">
+            <input type="text" id="inviteInput" placeholder="Davet kodu girin (Örn: turkistan)" />
+            <button id="inviteSearchBtn" class="btn btn-primary">Kontrol Et</button>
+          </div>
+          <div id="inviteResult" class="result-box"></div>
+        </div>
+
+        <!-- 7. PREMİUM: İSTEDİĞİNİZ KODLAR (.TXT İNDİRME) -->
+        <div id="menu-code-gen" class="panel-view glass-card">
+          <div class="panel-header">
+            <h2>İstediğiniz Kodlar (.txt)</h2>
+            <p>Dil, tür ve kod adını girin; GitHub'daki en alakalı ilk 10 sonucu derleyip indirilebilir <strong>.txt</strong> dosyası oluşturalım.</p>
+          </div>
+          <div id="codeGenLock" class="lock-box hidden">
+            Bu özellik yalnızca <strong>Premium</strong> üyeler içindir.
+          </div>
+          <div id="codeGenForm" class="form-stack">
+            <div class="grid-3">
+              <div class="input-group">
+                <label for="codeLang">Kod Dili</label>
+                <input type="text" id="codeLang" placeholder="Örn: python, javascript, html" />
+              </div>
+              <div class="input-group">
+                <label for="codeType">Ne Tür Kod?</label>
+                <input type="text" id="codeType" placeholder="Örn: discord bot, api, scraper" />
+              </div>
+              <div class="input-group">
+                <label for="codeName">İstediğiniz Kodun İsmi</label>
+                <input type="text" id="codeName" placeholder="Örn: auto_ticket_system" />
+              </div>
+            </div>
+            <button id="fetchTop10TxtBtn" class="btn btn-primary">
+              İlk 10 Kodu Getir ve .TXT İndir
+            </button>
+          </div>
+          <div id="codeGenResult" class="result-box"></div>
+        </div>
+
+        <!-- 8. PREMİUM: ÖZEL SİTE AÇ VE YÖNET -->
+        <div id="menu-custom-site" class="panel-view glass-card">
+          <div class="panel-header">
+            <h2>Özel Site Aç & Düzenle</h2>
+            <p>Kendi özel sitenizi oluşturun, dosya ve kod ekleyin, istediğiniz gibi güncelleyin.</p>
+          </div>
+          <div id="customSiteLock" class="lock-box hidden">
+            Özel site oluşturma ve düzenleme yalnızca <strong>Premium</strong> üyeler içindir.
+          </div>
+          <div id="customSiteWorkspace" class="form-stack">
+            <div class="row-gap">
+              <input type="text" id="newSiteName" placeholder="Yeni sitenin ismi (Örn: turkistan-panel)" />
+              <button id="createCustomSiteBtn" class="btn btn-primary">Site Aç</button>
+            </div>
+
+            <div class="grid-2">
+              <div class="sub-card">
+                <h3>Sitelerim</h3>
+                <div id="mySitesList" class="list-stack"></div>
+              </div>
+
+              <div class="sub-card">
+                <h3>Dosya / Kod Ekle & Güncelle</h3>
+                <div class="input-group">
+                  <label for="activeSiteSelect">Seçili Site</label>
+                  <select id="activeSiteSelect"></select>
+                </div>
+                <div class="input-group">
+                  <label for="siteFileName">Dosya Adı</label>
+                  <input type="text" id="siteFileName" placeholder="Örn: index.html veya script.js" />
+                </div>
+                <div class="input-group">
+                  <label for="siteFileCode">Kod İçeriği</label>
+                  <textarea id="siteFileCode" rows="8" placeholder="Dosya kodunu buraya yazın..."></textarea>
+                </div>
+                <div class="row-gap">
+                  <button id="saveSiteFileBtn" class="btn btn-primary">Dosyayı Kaydet / Güncelle</button>
+                  <button id="previewSiteBtn" class="btn btn-ghost">Önizle</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="sitePreviewBox" class="result-box hidden"></div>
+          </div>
+        </div>
+
+        <!-- 9. ADMİN: DİSCORD ID EKLE -->
+        <div id="menu-admin-ids" class="panel-view glass-card">
+          <div class="panel-header">
+            <h2>Admin: Discord ID Kayıt Ekle</h2>
+            <p>Sorgulandığında görüntülenecek Discord ID, e-posta ve diğer detayları veritabanına ekler.</p>
+          </div>
+          <div id="adminIdLock" class="lock-box hidden">
+            Bu bölüm yalnızca <strong>Admin</strong> yetkisine açıktır.
+          </div>
+          <div id="adminIdForm" class="form-stack">
+            <div class="grid-2">
+              <div class="input-group">
+                <label for="adminTargetId">Discord ID</label>
+                <input type="text" id="adminTargetId" placeholder="Örn: 987654321098765432" />
+              </div>
+              <div class="input-group">
+                <label for="adminTargetEmail">E-posta Adresi</label>
+                <input type="email" id="adminTargetEmail" placeholder="Örn: ornek@mail.com" />
+              </div>
+              <div class="input-group">
+                <label for="adminTargetUsername">Kullanıcı Adı</label>
+                <input type="text" id="adminTargetUsername" placeholder="Örn: hedef_kullanici" />
+              </div>
+              <div class="input-group">
+                <label for="adminTargetExtra">Ek Bilgiler / Notlar</label>
+                <input type="text" id="adminTargetExtra" placeholder="Örn: Ülke, telefon, not..." />
+              </div>
+            </div>
+            <button id="saveDiscordIdBtn" class="btn btn-primary">ID Bilgisini Kaydet</button>
+          </div>
+          <div id="adminIdResult" class="result-box"></div>
+        </div>
+
+        <!-- 10. ADMİN: ÖZEL SİTE KAPAT / SİL -->
+        <div id="menu-admin-sites" class="panel-view glass-card">
+          <div class="panel-header">
+            <h2>Admin: Özel Siteleri Kapat / Sil</h2>
+            <p>Site adı veya bağlantısı girerek özel siteleri sebep belirterek kapatabilir veya silebilirsiniz.</p>
+          </div>
+          <div id="adminSiteLock" class="lock-box hidden">
+            Bu bölüm yalnızca <strong>Admin</strong> yetkisine açıktır.
+          </div>
+          <div id="adminSiteForm" class="form-stack">
+            <div class="grid-2">
+              <div class="input-group">
+                <label for="adminSiteQuery">Site İsmi veya Bağlantısı</label>
+                <input type="text" id="adminSiteQuery" placeholder="Site adı veya #site-... linki girin" />
+              </div>
+              <div class="input-group">
+                <label for="adminSiteReason">Kapatma / Silme Sebebi</label>
+                <input type="text" id="adminSiteReason" placeholder="Örn: Kural ihlali" />
+              </div>
+            </div>
+            <div class="row-gap">
+              <button id="closeCustomSiteBtn" class="btn btn-ghost">Siteyi Kapat</button>
+              <button id="deleteCustomSiteBtn" class="btn btn-danger">Siteyi Kalıcı Sil</button>
+            </div>
+          </div>
+          <div id="adminSiteResult" class="result-box"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
