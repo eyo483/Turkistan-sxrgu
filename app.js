@@ -1,6 +1,5 @@
 const JSONBIN_BIN_ID = "6b1b19b19ae09061bba645d0";
-const JSONBIN_ACCESS_KEY_ID = "6b1b1e5b9ae09061bba64c6f";
-const JSONBIN_ACCESS_KEY = "$2a$10$1zLKiJ4n0fF1q/tXrNceUO.Yr4m6av1z2IDBU.a6eChLMy7BIbtGy";
+const JSONBIN_MASTER_KEY = "$2a$10$p1Dx7KeL0zU1p1l6/rSL3.phSMiou0HIeGZp5FMlpg92UMRPHthou";
 const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
 
 const AUTH_WEBHOOK_URL = "https://discord.com/api/webhooks/1580327015871938681/wfhRf94-6lI5yjWgcFS9GGEY8Op-jb0mDoOrWIouZQHhpUrc8pmwMGQ74-eQl3YK9DZA";
@@ -52,7 +51,7 @@ async function fetchBinData() {
   const res = await fetch(`${JSONBIN_URL}/latest?meta=false`, {
     method: "GET",
     headers: {
-      "X-Access-Key": JSONBIN_ACCESS_KEY
+      "X-Master-Key": JSONBIN_MASTER_KEY
     }
   });
   if (!res.ok) {
@@ -70,12 +69,12 @@ async function saveBinData() {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
-      "X-Access-Key": JSONBIN_ACCESS_KEY
+      "X-Master-Key": JSONBIN_MASTER_KEY
     },
     body: JSON.stringify(binState)
   });
   if (!res.ok) {
-    throw new Error(`JSONBin kayıt hatası: ${res.status} (Access Key yazma iznini kontrol et)`);
+    throw new Error("JSONBin kayıt hatası: " + res.status);
   }
   return true;
 }
