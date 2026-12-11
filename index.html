@@ -22,6 +22,20 @@
     </div>
   </div>
 
+  <!-- ÖZEL SİTE DOĞRUDAN AÇILMA GÖRÜNÜMÜ -->
+  <section id="standaloneCustomSiteView" class="standalone-site hidden">
+    <div class="standalone-bar glass-card">
+      <div>
+        <strong id="standaloneSiteTitle">Özel Site</strong>
+        <span id="standaloneSiteMeta" class="muted-inline"></span>
+      </div>
+      <div class="row-gap">
+        <button id="closeStandaloneBtn" class="btn btn-ghost btn-sm">Ana Panele Dön</button>
+      </div>
+    </div>
+    <div id="standaloneSiteBody" class="standalone-body"></div>
+  </section>
+
   <div id="appShell" class="app-shell">
     <header class="topbar">
       <div class="brand">
@@ -91,10 +105,12 @@
         <nav class="nav-list">
           <button class="nav-item active" data-menu="ip">IP Sorgu</button>
           <button class="nav-item" data-menu="phone">Telefon Bilgi</button>
-          <button class="nav-item" data-menu="username">Kullanıcı Adı Tarama</button>
+          <button class="nav-item" data-menu="username">Video & Etiket Tarama</button>
           <button class="nav-item" data-menu="discord">Discord ID Sorgu</button>
           <button class="nav-item" data-menu="tiktok">TikTok Sorgu</button>
           <button class="nav-item" data-menu="snipe">Discord Davet Kontrol</button>
+          <button class="nav-item" data-menu="webhook-basic">Webhook Gönderici</button>
+          <button class="nav-item" data-menu="notes">OSINT Not & JSON Yedek</button>
         </nav>
 
         <div class="sidebar-label">PREMİUM MENÜ</div>
@@ -103,7 +119,10 @@
             İstediğiniz Kodlar (.txt) <span class="mini-tag">PREMİUM</span>
           </button>
           <button class="nav-item premium-nav" data-menu="custom-site">
-            Özel Site Aç & Yönet <span class="mini-tag">PREMİUM</span>
+            Özel Site Aç & Çalıştır <span class="mini-tag">PREMİUM</span>
+          </button>
+          <button class="nav-item premium-nav" data-menu="webhook-pro">
+            Gelişmiş Webhook & Komutlar <span class="mini-tag">PREMİUM</span>
           </button>
         </nav>
 
@@ -148,15 +167,15 @@
           <div id="phoneResult" class="result-box"></div>
         </div>
 
-        <!-- 3. KULLANICI ADI TARAMA -->
+        <!-- 3. VİDEO, BAŞLIK & # ETİKET TARAMA -->
         <div id="menu-username" class="panel-view glass-card">
           <div class="panel-header">
-            <h2>Kullanıcı Adı Tarama</h2>
-            <p>Girilen kullanıcı adını açık platform profillerinde tarar.</p>
+            <h2>Video, Başlık & # Etiket Tarama</h2>
+            <p>İsim veya kelimeyi girin; açık platformlardaki video başlıkları, içerikler ve # etiket eşleşmelerini platform bazında listeleyin.</p>
           </div>
           <div class="row-gap">
-            <input type="text" id="usernameSearchInput" placeholder="Kullanıcı adı girin" />
-            <button id="usernameSearchBtn" class="btn btn-primary">Tara</button>
+            <input type="text" id="usernameSearchInput" placeholder="İsim, konu veya #etiket girin (Örn: eyo veya #turkistan)" />
+            <button id="usernameSearchBtn" class="btn btn-primary">Videoları & Etiketleri Tara</button>
           </div>
           <div id="usernameResult" class="result-box"></div>
         </div>
@@ -178,7 +197,7 @@
         <div id="menu-tiktok" class="panel-view glass-card">
           <div class="panel-header">
             <h2>TikTok Kullanıcı Sorgu</h2>
-            <p>Kullanıcı adını girerek profil bilgilerini, ülke/bölge verisini ve istatistikleri görüntüler.</p>
+            <p>Kullanıcı adını girerek profil bilgilerini, ülke/bölge bilgisini, dili, biyografiyi ve istatistikleri görüntüler.</p>
           </div>
           <div class="row-gap">
             <input type="text" id="tiktokInput" placeholder="Örn: eyo_pasha15" />
@@ -200,11 +219,47 @@
           <div id="inviteResult" class="result-box"></div>
         </div>
 
-        <!-- 7. PREMİUM: İSTEDİĞİNİZ KODLAR (.TXT İNDİRME) -->
+        <!-- 7. GENEL WEBHOOK GÖNDERİCİ -->
+        <div id="menu-webhook-basic" class="panel-view glass-card">
+          <div class="panel-header">
+            <h2>Discord Webhook Gönderici</h2>
+            <p>Hedef Discord Webhook URL'sine tek seferlik mesaj veya bildirim gönderir.</p>
+          </div>
+          <div class="form-stack">
+            <div class="input-group">
+              <label for="basicWebhookUrl">Webhook URL</label>
+              <input type="text" id="basicWebhookUrl" placeholder="https://discord.com/api/webhooks/..." />
+            </div>
+            <div class="input-group">
+              <label for="basicWebhookMsg">Mesaj İçeriği</label>
+              <input type="text" id="basicWebhookMsg" placeholder="Gönderilecek mesaj..." />
+            </div>
+            <button id="sendBasicWebhookBtn" class="btn btn-primary">Webhook Mesajı Gönder</button>
+          </div>
+          <div id="basicWebhookResult" class="result-box"></div>
+        </div>
+
+        <!-- 8. OSINT NOT & JSON YEDEK -->
+        <div id="menu-notes" class="panel-view glass-card">
+          <div class="panel-header">
+            <h2>OSINT Not Defteri & JSONBin Durumu</h2>
+            <p>Sorgu notlarını kaydedin veya güncel sistem verisini .json olarak dışa aktarın.</p>
+          </div>
+          <div class="form-stack">
+            <textarea id="osintNotepad" rows="5" placeholder="Araştırma notlarınızı buraya yazın..."></textarea>
+            <div class="row-gap">
+              <button id="saveNotesBtn" class="btn btn-primary">Notları Kaydet</button>
+              <button id="exportJsonBtn" class="btn btn-ghost">JSONBin Verisini .JSON İndir</button>
+            </div>
+          </div>
+          <div id="notesResult" class="result-box"></div>
+        </div>
+
+        <!-- 9. PREMİUM: İSTEDİĞİNİZ KODLAR (LİSTELE + HER BİRİNİ AYRI .TXT İNDİR) -->
         <div id="menu-code-gen" class="panel-view glass-card">
           <div class="panel-header">
-            <h2>İstediğiniz Kodlar (.txt)</h2>
-            <p>Dil, tür ve kod adını girin; GitHub'daki en alakalı ilk 10 sonucu derleyip indirilebilir <strong>.txt</strong> dosyası oluşturalım.</p>
+            <h2>İstediğiniz Kodlar (En İyi 10 & Ayrı .TXT)</h2>
+            <p>Kod dilini, ne tür kod istediğini ve kodun ismini girin. En iyi 10 sonucu ne işe yaradıklarıyla listeleyelim ve her biri için ayrı <strong>.txt</strong> dosyası sunalım.</p>
           </div>
           <div id="codeGenLock" class="lock-box hidden">
             Bu özellik yalnızca <strong>Premium</strong> üyeler içindir.
@@ -212,72 +267,123 @@
           <div id="codeGenForm" class="form-stack">
             <div class="grid-3">
               <div class="input-group">
-                <label for="codeLang">Kod Dili</label>
+                <label for="codeLang">Kod Hangi Dilden Olacak?</label>
                 <input type="text" id="codeLang" placeholder="Örn: python, javascript, html" />
               </div>
               <div class="input-group">
-                <label for="codeType">Ne Tür Kod?</label>
-                <input type="text" id="codeType" placeholder="Örn: discord bot, api, scraper" />
+                <label for="codeType">Ne Tür Kod İstiyorsun?</label>
+                <input type="text" id="codeType" placeholder="Örn: discord bot, web scraper, api" />
               </div>
               <div class="input-group">
-                <label for="codeName">İstediğiniz Kodun İsmi</label>
-                <input type="text" id="codeName" placeholder="Örn: auto_ticket_system" />
+                <label for="codeName">İstediğin Kodun İsmi</label>
+                <input type="text" id="codeName" placeholder="Örn: ticket_bot" />
               </div>
             </div>
             <button id="fetchTop10TxtBtn" class="btn btn-primary">
-              İlk 10 Kodu Getir ve .TXT İndir
+              En İyi 10 Kodu Listele
             </button>
           </div>
           <div id="codeGenResult" class="result-box"></div>
         </div>
 
-        <!-- 8. PREMİUM: ÖZEL SİTE AÇ VE YÖNET -->
+        <!-- 10. PREMİUM: ÖZEL SİTE AÇ, LİNK AL & KOD ÇALIŞTIR -->
         <div id="menu-custom-site" class="panel-view glass-card">
           <div class="panel-header">
-            <h2>Özel Site Aç & Düzenle</h2>
-            <p>Kendi özel sitenizi oluşturun, dosya ve kod ekleyin, istediğiniz gibi güncelleyin.</p>
+            <h2>Özel Site Aç, Bağlantı Al & Kod Çalıştır</h2>
+            <p>Kendi sitenizi açın, açılabilir bağlantı alın, <code>index.html</code> / <code>content.json</code> / <code>script.js</code> dosyaları ekleyip çalıştırın.</p>
           </div>
           <div id="customSiteLock" class="lock-box hidden">
-            Özel site oluşturma ve düzenleme yalnızca <strong>Premium</strong> üyeler içindir.
+            Özel site oluşturma ve çalıştırma yalnızca <strong>Premium</strong> üyeler içindir.
           </div>
           <div id="customSiteWorkspace" class="form-stack">
             <div class="row-gap">
-              <input type="text" id="newSiteName" placeholder="Yeni sitenin ismi (Örn: turkistan-panel)" />
+              <input type="text" id="newSiteName" placeholder="Yeni sitenin ismi (Örn: turkistan-mini)" />
               <button id="createCustomSiteBtn" class="btn btn-primary">Site Aç</button>
             </div>
 
             <div class="grid-2">
               <div class="sub-card">
-                <h3>Sitelerim</h3>
+                <h3>Açılan Siteler & Bağlantılar</h3>
                 <div id="mySitesList" class="list-stack"></div>
               </div>
 
               <div class="sub-card">
-                <h3>Dosya / Kod Ekle & Güncelle</h3>
+                <h3>Dosya / Kod Ekle, Güncelle & Çalıştır</h3>
                 <div class="input-group">
                   <label for="activeSiteSelect">Seçili Site</label>
                   <select id="activeSiteSelect"></select>
                 </div>
-                <div class="input-group">
-                  <label for="siteFileName">Dosya Adı</label>
-                  <input type="text" id="siteFileName" placeholder="Örn: index.html veya script.js" />
+                <div class="row-gap">
+                  <div class="input-group">
+                    <label for="siteFileName">Dosya Adı</label>
+                    <input type="text" id="siteFileName" placeholder="Örn: index.html, content.json, app.js" />
+                  </div>
+                  <div class="input-group">
+                    <label for="presetTemplateSelect">Hazır Şablon</label>
+                    <select id="presetTemplateSelect">
+                      <option value="">Şablon seç...</option>
+                      <option value="html">HTML + JS Sayfa</option>
+                      <option value="json">content.json Şablonu</option>
+                    </select>
+                  </div>
                 </div>
                 <div class="input-group">
-                  <label for="siteFileCode">Kod İçeriği</label>
-                  <textarea id="siteFileCode" rows="8" placeholder="Dosya kodunu buraya yazın..."></textarea>
+                  <label for="siteFileCode">Kod / JSON İçeriği</label>
+                  <textarea id="siteFileCode" rows="8" placeholder="Dosya kodunu veya JSON içeriğini buraya yazın..."></textarea>
                 </div>
                 <div class="row-gap">
-                  <button id="saveSiteFileBtn" class="btn btn-primary">Dosyayı Kaydet / Güncelle</button>
-                  <button id="previewSiteBtn" class="btn btn-ghost">Önizle</button>
+                  <button id="saveSiteFileBtn" class="btn btn-primary">Kaydet & Güncelle</button>
+                  <button id="runSiteBtn" class="btn btn-ghost">Siteyi Çalıştır</button>
+                  <button id="openStandaloneSiteBtn" class="btn btn-ghost">Tam Sayfa Aç</button>
                 </div>
               </div>
             </div>
 
-            <div id="sitePreviewBox" class="result-box hidden"></div>
+            <div id="siteRunnerBox" class="runner-box hidden">
+              <div class="runner-header">
+                <strong>Canlı Çalıştırma Ekranı</strong>
+                <span id="siteRunnerLinkBadge"></span>
+              </div>
+              <iframe id="siteRunnerFrame" sandbox="allow-scripts allow-modals"></iframe>
+            </div>
           </div>
         </div>
 
-        <!-- 9. ADMİN: DİSCORD ID EKLE -->
+        <!-- 11. PREMİUM: GELİŞMİŞ WEBHOOK & SUNUCU KOMUTLARI -->
+        <div id="menu-webhook-pro" class="panel-view glass-card">
+          <div class="panel-header">
+            <h2>Gelişmiş Webhook & Bot/Sunucu Komutları</h2>
+            <p>Çoklu/özelleştirilmiş webhook gönderimi yapın ve hazır sunucu/bot komutlarını tek tıkla kopyalayın.</p>
+          </div>
+          <div id="webhookProLock" class="lock-box hidden">
+            Bu menü yalnızca <strong>Premium</strong> üyeler içindir.
+          </div>
+          <div id="webhookProForm" class="form-stack">
+            <div class="grid-2">
+              <div class="input-group">
+                <label for="proWebhookUrl">Webhook URL</label>
+                <input type="text" id="proWebhookUrl" placeholder="https://discord.com/api/webhooks/..." />
+              </div>
+              <div class="input-group">
+                <label for="proWebhookCount">Gönderim Adedi (1 - 15)</label>
+                <input type="number" id="proWebhookCount" min="1" max="15" value="3" />
+              </div>
+            </div>
+            <div class="input-group">
+              <label for="proWebhookText">Mesaj Metni</label>
+              <input type="text" id="proWebhookText" placeholder="TÜRKİSTAN SYSTEMS bildirim mesajı..." />
+            </div>
+            <button id="sendProWebhookBtn" class="btn btn-primary">Seri Webhook Gönder</button>
+
+            <div class="sub-card">
+              <h3>Hazır Bot & Sunucu Komutları (Kopyalanabilir)</h3>
+              <div id="commandSnippetsBox" class="list-stack"></div>
+            </div>
+          </div>
+          <div id="proWebhookResult" class="result-box"></div>
+        </div>
+
+        <!-- 12. ADMİN: DİSCORD ID EKLE -->
         <div id="menu-admin-ids" class="panel-view glass-card">
           <div class="panel-header">
             <h2>Admin: Discord ID Kayıt Ekle</h2>
@@ -310,7 +416,7 @@
           <div id="adminIdResult" class="result-box"></div>
         </div>
 
-        <!-- 10. ADMİN: ÖZEL SİTE KAPAT / SİL -->
+        <!-- 13. ADMİN: ÖZEL SİTE KAPAT / SİL -->
         <div id="menu-admin-sites" class="panel-view glass-card">
           <div class="panel-header">
             <h2>Admin: Özel Siteleri Kapat / Sil</h2>
@@ -323,7 +429,7 @@
             <div class="grid-2">
               <div class="input-group">
                 <label for="adminSiteQuery">Site İsmi veya Bağlantısı</label>
-                <input type="text" id="adminSiteQuery" placeholder="Site adı veya #site-... linki girin" />
+                <input type="text" id="adminSiteQuery" placeholder="Site adı, slug veya ?site=... bağlantısı" />
               </div>
               <div class="input-group">
                 <label for="adminSiteReason">Kapatma / Silme Sebebi</label>
