@@ -1,7 +1,7 @@
 :root {
   --bg-dark: #040914;
-  --bg-panel: rgba(10, 22, 46, 0.72);
-  --bg-card-soft: rgba(15, 34, 72, 0.55);
+  --bg-panel: rgba(10, 22, 46, 0.74);
+  --bg-card-soft: rgba(15, 34, 72, 0.58);
   --border-glow: rgba(0, 168, 255, 0.28);
   --primary: #00a8ff;
   --primary-strong: #0066ff;
@@ -22,7 +22,7 @@
 
 body {
   min-height: 100vh;
-  background: radial-gradient(circle at top, #0a1b3d 0%, var(--bg-dark) 70%);
+  background: radial-gradient(circle at top, #0a1b3d 0%, var(--bg-dark) 72%);
   color: var(--text-main);
   font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
@@ -78,7 +78,7 @@ body {
 .app-shell {
   position: relative;
   z-index: 1;
-  max-width: 1320px;
+  max-width: 1340px;
   margin: 0 auto;
   padding: 20px;
 }
@@ -173,26 +173,22 @@ body {
   border-radius: 10px;
   padding: 10px 16px;
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   cursor: pointer;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform var(--transition), box-shadow var(--transition), background var(--transition), opacity var(--transition);
+  transition: transform var(--transition), box-shadow var(--transition), background var(--transition);
 }
 
 .btn:hover {
   transform: translateY(-2px);
 }
 
-.btn:active {
-  transform: translateY(0);
-}
-
 .btn-sm {
   padding: 7px 12px;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
 }
 
 .btn-full {
@@ -261,7 +257,7 @@ body {
 .list-stack {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .input-group {
@@ -272,7 +268,7 @@ body {
 }
 
 .input-group label {
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   color: var(--text-muted);
 }
 
@@ -285,7 +281,7 @@ textarea {
   border: 1px solid rgba(0, 168, 255, 0.25);
   background: rgba(5, 13, 30, 0.85);
   color: var(--text-main);
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   outline: none;
   transition: border-color var(--transition), box-shadow var(--transition);
 }
@@ -321,7 +317,7 @@ textarea:focus {
 
 .dashboard-layout {
   display: grid;
-  grid-template-columns: 270px 1fr;
+  grid-template-columns: 275px 1fr;
   gap: 20px;
   align-items: start;
 }
@@ -358,7 +354,7 @@ textarea:focus {
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-main);
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 600;
   cursor: pointer;
   display: flex;
@@ -380,7 +376,7 @@ textarea:focus {
 }
 
 .mini-tag {
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   padding: 2px 7px;
   border-radius: 999px;
   background: rgba(255, 184, 48, 0.2);
@@ -418,13 +414,13 @@ textarea:focus {
 }
 
 .panel-header h2 {
-  font-size: 1.35rem;
+  font-size: 1.32rem;
   margin-bottom: 4px;
 }
 
 .panel-header p {
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
 
 .result-box {
@@ -453,15 +449,101 @@ textarea:focus {
 }
 
 .sub-card {
-  padding: 16px;
+  padding: 15px;
   border-radius: 12px;
   background: var(--bg-card-soft);
   border: 1px solid rgba(0, 168, 255, 0.2);
 }
 
 .sub-card h3 {
-  font-size: 1rem;
+  font-size: 0.98rem;
+  margin-bottom: 10px;
+}
+
+.code-item-card {
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(12, 26, 56, 0.78);
+  border: 1px solid rgba(0, 168, 255, 0.22);
   margin-bottom: 12px;
+}
+
+.code-preview-pre {
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(3, 8, 18, 0.9);
+  font-size: 0.8rem;
+  overflow-x: auto;
+  white-space: pre-wrap;
+}
+
+.runner-box {
+  margin-top: 14px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 168, 255, 0.35);
+  background: #071124;
+}
+
+.runner-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(0, 168, 255, 0.12);
+  font-size: 0.85rem;
+  flex-wrap: wrap;
+}
+
+#siteRunnerFrame {
+  width: 100%;
+  min-height: 360px;
+  border: none;
+  background: #ffffff;
+}
+
+.standalone-site {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: #060d1b;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  gap: 14px;
+  overflow: auto;
+}
+
+.standalone-bar {
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.standalone-body {
+  flex: 1;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border-glow);
+}
+
+.standalone-body iframe {
+  width: 100%;
+  height: 100%;
+  min-height: 75vh;
+  border: none;
+  background: #fff;
+}
+
+.muted-inline {
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  margin-left: 8px;
 }
 
 .tt-card {
