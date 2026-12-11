@@ -128,37 +128,6 @@ function checkBanStatus(username) {
   return false;
 }
 
-function renderCommandSnippets() {
-  const box = document.getElementById("commandSnippetsBox");
-  if (!box) return;
-  const cmds = [
-    { label: "Bot: Kullanıcıya Premium Ver", cmd: "/premium kullanici:ad durum:True" },
-    { label: "Bot: Kullanıcıyı Admin Yap", cmd: "/adminyap kullanici:ad admin_olsun:True" },
-    { label: "Bot: Kullanıcıyı Banla", cmd: "/banla kullanici:ad ban_durumu:True sebep:Kural ihlali" },
-    { label: "Bot: Discord ID Kaydı Ekle", cmd: "/idekle discord_id:123456789012345678 eposta:ornek@mail.com" },
-    { label: "Bot: Duyuru / content.json Güncelle", cmd: "/contentguncelle duyuru:Yeni duyuru metni" },
-    { label: "Bot: Özel Site Kapat / Sil", cmd: "/sitekapat site_adi:site-adi islem:kapat sebep:Sebep" }
-  ];
-  box.innerHTML = cmds
-    .map(
-      (c, i) => `
-      <div class="sub-card">
-        <strong>${c.label}</strong><br>
-        <code>${c.cmd}</code><br>
-        <button type="button" class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick="copyCmdText(${i})">Kopyala</button>
-      </div>`
-    )
-    .join("");
-  window._turkistanCmds = cmds.map((c) => c.cmd);
-}
-
-window.copyCmdText = function (idx) {
-  const txt = window._turkistanCmds?.[idx];
-  if (!txt) return;
-  navigator.clipboard?.writeText(txt);
-  alert("Komut kopyalandı: " + txt);
-};
-
 function syncSessionUI() {
   const authSection = document.getElementById("authSection");
   const dashSection = document.getElementById("dashboardSection");
@@ -201,16 +170,22 @@ function syncSessionUI() {
   document.getElementById("customSiteLock").classList.toggle("hidden", isPremium);
   document.getElementById("customSiteWorkspace").classList.toggle("hidden", !isPremium);
 
-  document.getElementById("webhookProLock").classList.toggle("hidden", isPremium);
-  document.getElementById("webhookProForm").classList.toggle("hidden", !isPremium);
+  ["premP1", "premP2", "premP3", "premP4", "premP5"].forEach((prefix, idx) => {
+    const num = idx + 1;
+    document.getElementById(`premP${num}Lock`).classList.toggle("hidden", isPremium);
+    document.getElementById(`premP${num}Body`).classList.toggle("hidden", !isPremium);
+  });
 
   adminNavGroup.classList.toggle("hidden", !isAdmin);
   document.getElementById("adminIdLock").classList.toggle("hidden", isAdmin);
   document.getElementById("adminIdForm").classList.toggle("hidden", !isAdmin);
+  document.getElementById("adminTiktokLock").classList.toggle("hidden", isAdmin);
+  document.getElementById("adminTiktokForm").classList.toggle("hidden", !isAdmin);
+  document.getElementById("adminUsersLock").classList.toggle("hidden", isAdmin);
+  document.getElementById("adminUsersForm").classList.toggle("hidden", !isAdmin);
   document.getElementById("adminSiteLock").classList.toggle("hidden", isAdmin);
   document.getElementById("adminSiteForm").classList.toggle("hidden", !isAdmin);
 
-  renderCommandSnippets();
   if (isPremium) renderCustomSites();
 }
 
@@ -437,15 +412,13 @@ document.getElementById("usernameSearchBtn").addEventListener("click", async () 
 
   const results = [];
 
-  // Reddit açık video/gönderi araması
   try {
     const rResp = await fetch(
       `https://www.reddit.com/search.json?q=${encodeURIComponent(cleanTerm + " video")}&limit=6`
     );
     if (rResp.ok) {
       const rJson = await rResp.json();
-      const posts = rJson?.data?.children || [];
-      posts.forEach((p) => {
+      (rJson?.data?.children || []).forEach((p) => {
         const d = p.data || {};
         const title = d.title || "Başlıksız Video/Gönderi";
         const tags = (title.match(/#[A-Za-z0-9_çğıöşüÇĞİÖŞÜ]+/g) || []).join(", ") || hashtagTerm;
@@ -459,7 +432,6 @@ document.getElementById("usernameSearchBtn").addEventListener("click", async () 
     }
   } catch (_) {}
 
-  // GitHub açık repolar/video-etiket başlıkları
   try {
     const gResp = await fetch(
       `https://api.github.com/search/repositories?q=${encodeURIComponent(cleanTerm)}&per_page=5`
@@ -480,7 +452,6 @@ document.getElementById("usernameSearchBtn").addEventListener("click", async () 
     }
   } catch (_) {}
 
-  // Doğrudan platform arama ve etiket bağlantıları
   const directLinks = [
     {
       platform: "YouTube (Video & #Etiket Arama)",
@@ -555,70 +526,70 @@ document.getElementById("discordIdSearchBtn").addEventListener("click", async ()
   await logAction(`Discord ID sorgulandı: ${idVal}`);
 });
 
-// 5. TİKTOK SORGU (GELİŞMİŞ + ÖNBELLEK + OEMBED)
-document.getElementById("tiktokSearchBtn").addEventListener("click", async () => {
-  const rawName = document.getElementById("tiktokInput").value.trim().replace(/^@/, "");
-  const resBox = document.getElementById("tiktokResult");
-  if (!rawName) {
-    resBox.innerHTML = "Lütfen bir TikTok kullanıcı adı girin.";
-    return;
-  }
-
-  resBox.innerHTML = `@${rawName} profil verileri getiriliyor...`;
+// 5. TİKTOK SORGU (ÖNBELLEK + OEMBED + PROXY YEDEK)
+async function buildTiktokProfileCard(rawName) {
+  const cleanUser = rawName.trim().replace(/^@/, "");
   try {
     await fetchBinData();
   } catch (_) {}
 
-  const cached = binState?.tiktok_cache?.[rawName.toLowerCase()];
+  const cached = binState?.tiktok_cache?.[cleanUser.toLowerCase()];
   let profile = {
-    nickname: cached?.nickname || rawName,
-    username: cached?.username || rawName,
-    country: cached?.country || "Belirtilmemiş / Gizli",
+    nickname: cached?.nickname || cleanUser,
+    username: cleanUser,
+    country: cached?.country || "Bilinmiyor / Gizli",
     regionCode: cached?.regionCode || "-",
     language: cached?.language || "-",
-    bio: cached?.bio || "Herkese açık profil biyografisi veya ülke verisi gizli olabilir.",
+    bio: cached?.bio || "Herkese açık profil biyografisi/ülkesi tarayıcı kısıtlaması veya gizlilik nedeniyle kapalı olabilir.",
     followers: cached?.followers ?? "-",
     following: cached?.following ?? "-",
     avatar:
       cached?.avatar ||
-      `https://ui-avatars.com/api/?name=${encodeURIComponent(rawName)}&background=0b1d40&color=00a8ff&size=150`
+      `https://ui-avatars.com/api/?name=${encodeURIComponent(cleanUser)}&background=0b1d40&color=00a8ff&size=150`
   };
 
   try {
-    const oembedUrl = `https://www.tiktok.com/oembed?url=${encodeURIComponent(`https://www.tiktok.com/@${rawName}`)}`;
-    const oRes = await fetch(oembedUrl);
+    const oRes = await fetch(
+      `https://www.tiktok.com/oembed?url=${encodeURIComponent(`https://www.tiktok.com/@${cleanUser}`)}`
+    );
     if (oRes.ok) {
       const oData = await oRes.json();
-      if (oData.author_name) profile.nickname = oData.author_name;
-      if (oData.title) profile.bio = oData.title;
-      if (oData.thumbnail_url) profile.avatar = oData.thumbnail_url;
+      if (oData.author_name && !cached?.nickname) profile.nickname = oData.author_name;
+      if (oData.title && !cached?.bio) profile.bio = oData.title;
+      if (oData.thumbnail_url && !cached?.avatar) profile.avatar = oData.thumbnail_url;
     }
   } catch (_) {}
 
+  // AllOrigins açık okuma yedeği ile sayfa meta/JSON alanlarını deneme
   try {
-    const resp = await fetch(`https://www.tiktok.com/@${encodeURIComponent(rawName)}`);
-    if (resp.ok) {
-      const text = await resp.text();
-      const regionMatch = text.match(/"region"\s*:\s*"([^"]+)"/);
-      const langMatch = text.match(/"language"\s*:\s*"([^"]+)"/);
-      const nickMatch = text.match(/"nickname"\s*:\s*"([^"]+)"/);
-      const bioMatch = text.match(/"signature"\s*:\s*"([^"]*)"/);
-      const followerMatch = text.match(/"followerCount"\s*:\s*(\d+)/);
-      const followingMatch = text.match(/"followingCount"\s*:\s*(\d+)/);
+    const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(`https://www.tiktok.com/@${cleanUser}`)}`;
+    const pRes = await fetch(proxyUrl);
+    if (pRes.ok) {
+      const htmlText = await pRes.text();
+      const regionMatch = htmlText.match(/"region"\s*:\s*"([^"]+)"/);
+      const langMatch = htmlText.match(/"language"\s*:\s*"([^"]+)"/);
+      const nickMatch = htmlText.match(/"nickname"\s*:\s*"([^"]+)"/);
+      const bioMatch = htmlText.match(/"signature"\s*:\s*"([^"]*)"/);
+      const followerMatch = htmlText.match(/"followerCount"\s*:\s*(\d+)/);
+      const followingMatch = htmlText.match(/"followingCount"\s*:\s*(\d+)/);
 
-      if (regionMatch) {
+      if (regionMatch && !cached?.country) {
         profile.regionCode = regionMatch[1];
         profile.country = regionMatch[1];
       }
-      if (langMatch) profile.language = langMatch[1];
-      if (nickMatch) profile.nickname = nickMatch[1];
-      if (bioMatch && bioMatch[1]) profile.bio = bioMatch[1];
-      if (followerMatch) profile.followers = Number(followerMatch[1]).toLocaleString("tr-TR");
-      if (followingMatch) profile.following = Number(followingMatch[1]).toLocaleString("tr-TR");
+      if (langMatch && !cached?.language) profile.language = langMatch[1];
+      if (nickMatch && !cached?.nickname) profile.nickname = nickMatch[1];
+      if (bioMatch && bioMatch[1] && !cached?.bio) profile.bio = bioMatch[1];
+      if (followerMatch && !cached?.followers) {
+        profile.followers = Number(followerMatch[1]).toLocaleString("tr-TR");
+      }
+      if (followingMatch && !cached?.following) {
+        profile.following = Number(followingMatch[1]).toLocaleString("tr-TR");
+      }
     }
   } catch (_) {}
 
-  resBox.innerHTML = `
+  return `
     <div class="tt-card">
       <div class="tt-top">
         <img src="${profile.avatar}" alt="Avatar" class="tt-avatar" />
@@ -639,7 +610,18 @@ document.getElementById("tiktokSearchBtn").addEventListener("click", async () =>
       </div>
     </div>
   `;
-  await logAction(`TikTok profili sorgulandı: @${rawName}`);
+}
+
+document.getElementById("tiktokSearchBtn").addEventListener("click", async () => {
+  const rawName = document.getElementById("tiktokInput").value.trim();
+  const resBox = document.getElementById("tiktokResult");
+  if (!rawName) {
+    resBox.innerHTML = "Lütfen bir TikTok kullanıcı adı girin.";
+    return;
+  }
+  resBox.innerHTML = `@${rawName.replace(/^@/, "")} profil verileri getiriliyor...`;
+  resBox.innerHTML = await buildTiktokProfileCard(rawName);
+  await logAction(`TikTok profili sorgulandı: @${rawName.replace(/^@/, "")}`);
 });
 
 // 6. DİSCORD DAVET KONTROL
@@ -672,26 +654,44 @@ document.getElementById("inviteSearchBtn").addEventListener("click", async () =>
   }
 });
 
-// 7. GENEL WEBHOOK GÖNDERİCİ
-document.getElementById("sendBasicWebhookBtn").addEventListener("click", async () => {
-  const url = document.getElementById("basicWebhookUrl").value.trim();
-  const msg = document.getElementById("basicWebhookMsg").value.trim();
-  const resBox = document.getElementById("basicWebhookResult");
+// 7. GENEL WEBHOOK SPAM
+document.getElementById("runWebhookSpamBtn").addEventListener("click", async () => {
+  const url = document.getElementById("spamWebhookUrl").value.trim();
+  const msg = document.getElementById("spamWebhookMsg").value.trim();
+  const count = Math.min(25, Math.max(1, Number(document.getElementById("spamWebhookCount").value) || 1));
+  const resBox = document.getElementById("webhookSpamResult");
+
   if (!url.startsWith("https://discord.com/api/webhooks/") || !msg) {
-    resBox.innerHTML = "Geçerli bir Discord webhook URL ve mesaj girin.";
+    resBox.innerHTML = "Lütfen geçerli bir Discord Webhook URL ve mesaj girin.";
     return;
   }
-  try {
-    const r = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content: msg })
-    });
-    resBox.innerHTML = r.ok ? "Webhook mesajı gönderildi." : `Gönderim hatası: ${r.status}`;
-    await logAction("Genel Webhook mesajı gönderildi.");
-  } catch (err) {
-    resBox.innerHTML = "Hata: " + err.message;
+
+  resBox.innerHTML = `${count} adet webhook mesajı gönderiliyor...`;
+  let sent = 0;
+
+  for (let i = 1; i <= count; i++) {
+    try {
+      const r = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          embeds: [
+            {
+              title: "⚡ TÜRKİSTAN SYSTEMS | WEBHOOK SPAM",
+              description: `> **Mesaj:** ${msg}\n\n**Sıra:** \`#${i} / ${count}\``,
+              color: 3901635,
+              footer: { text: "TÜRKİSTAN SYSTEMS" },
+              timestamp: new Date().toISOString()
+            }
+          ]
+        })
+      });
+      if (r.ok) sent++;
+    } catch (_) {}
   }
+
+  resBox.innerHTML = `<strong>${sent} / ${count}</strong> adet webhook mesajı gönderildi.`;
+  await logAction(`Webhook Spam çalıştırıldı (${sent}/${count}) -> "${msg}"`);
 });
 
 // 8. OSINT NOT & JSON YEDEK
@@ -719,7 +719,106 @@ document.getElementById("exportJsonBtn").addEventListener("click", async () => {
   }
 });
 
-// 9. PREMİUM: İSTEDİĞİNİZ KODLAR (LİSTELE + HER BİRİNİ AYRI .TXT İNDİR)
+// GENEL 5 KİŞİ SORGUSU
+document.getElementById("pGhBtn").addEventListener("click", async () => {
+  const u = document.getElementById("pGhInput").value.trim();
+  const box = document.getElementById("pGhResult");
+  if (!u) return;
+  box.innerHTML = "GitHub profili sorgulanıyor...";
+  try {
+    const r = await fetch(`https://api.github.com/users/${encodeURIComponent(u)}`);
+    if (!r.ok) {
+      box.innerHTML = "GitHub kullanıcısı bulunamadı.";
+      return;
+    }
+    const d = await r.json();
+    box.innerHTML = `
+      <strong>Kullanıcı:</strong> ${d.login} (${d.name || "-"})<br>
+      <strong>Biyografi:</strong> ${d.bio || "-"}<br>
+      <strong>Konum / Blog:</strong> ${d.location || "-"} / ${d.blog || "-"}<br>
+      <strong>Repo / Takipçi / Takip:</strong> ${d.public_repos} / ${d.followers} / ${d.following}<br>
+      <a href="${d.html_url}" target="_blank" style="color:#00a8ff;">Profili Aç</a>
+    `;
+    await logAction(`GitHub kişi sorgu: ${u}`);
+  } catch (e) {
+    box.innerHTML = "Hata: " + e.message;
+  }
+});
+
+document.getElementById("pYtBtn").addEventListener("click", async () => {
+  const q = document.getElementById("pYtInput").value.trim();
+  const box = document.getElementById("pYtResult");
+  if (!q) return;
+  const clean = q.replace(/^@/, "");
+  box.innerHTML = `
+    <strong>Kanal Bağlantısı:</strong> <a href="https://www.youtube.com/@${encodeURIComponent(clean)}" target="_blank" style="color:#00a8ff;">youtube.com/@${clean}</a><br>
+    <strong>İçerik Arama:</strong> <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" style="color:#00a8ff;">YouTube'da Ara</a>
+  `;
+  await logAction(`YouTube kişi sorgu: ${q}`);
+});
+
+document.getElementById("pRdBtn").addEventListener("click", async () => {
+  const u = document.getElementById("pRdInput").value.trim().replace(/^u\//i, "");
+  const box = document.getElementById("pRdResult");
+  if (!u) return;
+  box.innerHTML = "Reddit hesabı kontrol ediliyor...";
+  try {
+    const r = await fetch(`https://www.reddit.com/user/${encodeURIComponent(u)}/about.json`);
+    if (r.status === 200) {
+      const d = (await r.json())?.data || {};
+      const created = d.created_utc ? new Date(d.created_utc * 1000).toLocaleString("tr-TR") : "-";
+      box.innerHTML = `
+        <strong>Kullanıcı:</strong> u/${d.name || u}<br>
+        <strong>Kuruluş:</strong> ${created}<br>
+        <strong>Link / Yorum Karma:</strong> ${d.link_karma ?? 0} / ${d.comment_karma ?? 0}<br>
+        <a href="https://www.reddit.com/user/${encodeURIComponent(u)}/" target="_blank" style="color:#00a8ff;">Profili Aç</a>
+      `;
+    } else {
+      box.innerHTML = `Hesap bulunamadı veya askıda: u/${u}`;
+    }
+    await logAction(`Reddit kişi sorgu: ${u}`);
+  } catch (e) {
+    box.innerHTML = "Hata: " + e.message;
+  }
+});
+
+document.getElementById("pMailBtn").addEventListener("click", async () => {
+  const mail = document.getElementById("pMailInput").value.trim();
+  const box = document.getElementById("pMailResult");
+  if (!mail.includes("@")) {
+    box.innerHTML = "Geçerli bir e-posta adresi girin.";
+    return;
+  }
+  const [localPart, domainPart] = mail.split("@");
+  const hash = await hashText(mail.trim().toLowerCase());
+  box.innerHTML = `
+    <strong>E-posta:</strong> ${mail}<br>
+    <strong>Kullanıcı Kısmı:</strong> ${localPart}<br>
+    <strong>Sağlayıcı / Alan Adı:</strong> ${domainPart}<br>
+    <strong>Gravatar Avatar URL:</strong> <a href="https://www.gravatar.com/avatar/${hash}" target="_blank" style="color:#00a8ff;">Gravatar Görüntüle</a>
+  `;
+  await logAction(`E-posta kişi iz sorgu: ${mail}`);
+});
+
+document.getElementById("pSocBtn").addEventListener("click", async () => {
+  const nick = document.getElementById("pSocInput").value.trim().replace(/^@/, "");
+  const box = document.getElementById("pSocResult");
+  if (!nick) return;
+  const links = [
+    ["GitHub", `https://github.com/${encodeURIComponent(nick)}`],
+    ["TikTok", `https://www.tiktok.com/@${encodeURIComponent(nick)}`],
+    ["YouTube", `https://www.youtube.com/@${encodeURIComponent(nick)}`],
+    ["Reddit", `https://www.reddit.com/user/${encodeURIComponent(nick)}/`],
+    ["Instagram", `https://www.instagram.com/${encodeURIComponent(nick)}/`],
+    ["Steam", `https://steamcommunity.com/id/${encodeURIComponent(nick)}`]
+  ];
+  box.innerHTML = links
+    .map(([name, url]) => `• <strong>${name}:</strong> <a href="${url}" target="_blank" style="color:#00a8ff;">${url}</a>`)
+    .join("<br>");
+  await logAction(`Sosyal kişi sorgu: ${nick}`);
+});
+
+// PREMİUM: İSTEDİĞİNİZ KODLAR (LİSTELE + HER BİRİNİ AYRI .TXT İNDİR)
 function buildSingleCodeTxt(repo, idx, lang, type, requestedName) {
   const purpose = repo.description || "Açık kaynak kod deposu / şablon projesi";
   const usageNote = `Bu kod/proje "${repo.full_name}" deposuna aittir. ${
@@ -742,7 +841,6 @@ function buildSingleCodeTxt(repo, idx, lang, type, requestedName) {
     `Clone Linki    : ${repo.clone_url}`,
     "==================================================",
     "",
-    `// Örnek Başlatma / Erişim Notu (${repo.full_name})`,
     `git clone ${repo.clone_url}`,
     `cd ${repo.name || "proje"}`
   ].join("\n");
@@ -824,7 +922,7 @@ document.getElementById("fetchTop10TxtBtn").addEventListener("click", async () =
   }
 });
 
-// 10. PREMİUM: ÖZEL SİTE AÇ, LİNK ÜRET & KOD ÇALIŞTIR
+// PREMİUM: ÖZEL SİTE AÇ, LİNK ÜRET & KOD ÇALIŞTIR
 function getSiteShareUrl(slug) {
   const base = `${window.location.origin}${window.location.pathname}`;
   return `${base}?site=${encodeURIComponent(slug)}`;
@@ -995,40 +1093,82 @@ document.getElementById("closeStandaloneBtn").addEventListener("click", () => {
   window.location.href = url.toString();
 });
 
-// 11. PREMİUM: GELİŞMİŞ WEBHOOK GÖNDERİCİ
-document.getElementById("sendProWebhookBtn").addEventListener("click", async () => {
-  const isPremium = Boolean(currentUser && (currentUser.premium || currentUser.role === "admin"));
-  const resBox = document.getElementById("proWebhookResult");
-  if (!isPremium) {
-    resBox.innerHTML = "Bu özellik yalnızca Premium kullanıcılara açıktır.";
-    return;
-  }
-
-  const url = document.getElementById("proWebhookUrl").value.trim();
-  const text = document.getElementById("proWebhookText").value.trim();
-  const count = Math.min(15, Math.max(1, Number(document.getElementById("proWebhookCount").value) || 1));
-
-  if (!url.startsWith("https://discord.com/api/webhooks/") || !text) {
-    resBox.innerHTML = "Geçerli bir Webhook URL ve mesaj metni girin.";
-    return;
-  }
-
-  let sent = 0;
-  for (let i = 0; i < count; i++) {
-    try {
-      const r = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: text })
-      });
-      if (r.ok) sent++;
-    } catch (_) {}
-  }
-  resBox.innerHTML = `<strong>${sent} / ${count}</strong> webhook mesajı gönderildi.`;
-  await logAction(`Gelişmiş Webhook gönderimi yapıldı (${sent}/${count}).`);
+// PREMİUM 5 KİŞİ SORGUSU
+document.getElementById("pp1Btn").addEventListener("click", async () => {
+  if (!currentUser?.premium && currentUser?.role !== "admin") return;
+  const q = document.getElementById("pp1Input").value.trim().replace(/^@/, "");
+  const box = document.getElementById("pp1Result");
+  if (!q) return;
+  box.innerHTML = `
+    <strong>Hedef:</strong> ${q}<br>
+    • <strong>GitHub:</strong> <a href="https://github.com/${encodeURIComponent(q)}" target="_blank" style="color:#00a8ff;">Profil</a><br>
+    • <strong>TikTok:</strong> <a href="https://www.tiktok.com/@${encodeURIComponent(q)}" target="_blank" style="color:#00a8ff;">Profil</a><br>
+    • <strong>Reddit:</strong> <a href="https://www.reddit.com/user/${encodeURIComponent(q)}/" target="_blank" style="color:#00a8ff;">Profil</a><br>
+    • <strong>YouTube:</strong> <a href="https://www.youtube.com/@${encodeURIComponent(q)}" target="_blank" style="color:#00a8ff;">Kanal</a>
+  `;
+  await logAction(`P1 Kişi Derin İz: ${q}`);
 });
 
-// 12. ADMİN: DİSCORD ID EKLE
+document.getElementById("pp2Btn").addEventListener("click", async () => {
+  if (!currentUser?.premium && currentUser?.role !== "admin") return;
+  const q = document.getElementById("pp2Input").value.trim();
+  const box = document.getElementById("pp2Result");
+  if (!q) return;
+  box.innerHTML = await buildTiktokProfileCard(q);
+  await logAction(`P2 TikTok Kayıt Sorgu: ${q}`);
+});
+
+document.getElementById("pp3Btn").addEventListener("click", async () => {
+  if (!currentUser?.premium && currentUser?.role !== "admin") return;
+  const idVal = document.getElementById("pp3Input").value.trim();
+  const box = document.getElementById("pp3Result");
+  if (!/^\d{17,20}$/.test(idVal)) {
+    box.innerHTML = "Geçerli bir Discord ID girin.";
+    return;
+  }
+  const dt = snowflakeToDate(idVal);
+  try { await fetchBinData(); } catch (_) {}
+  const rec = binState?.discord_ids?.[idVal];
+  box.innerHTML = `
+    <strong>ID:</strong> ${idVal}<br>
+    <strong>Kuruluş:</strong> ${dt ? dt.toLocaleString("tr-TR") : "-"}<br>
+    <strong>Kayıtlı Kullanıcı:</strong> ${rec?.username || "-"}<br>
+    <strong>Kayıtlı E-posta:</strong> ${rec?.email || "-"}<br>
+    <strong>Notlar:</strong> ${rec?.notes || "-"}
+  `;
+  await logAction(`P3 Discord ID Detay: ${idVal}`);
+});
+
+document.getElementById("pp4Btn").addEventListener("click", async () => {
+  if (!currentUser?.premium && currentUser?.role !== "admin") return;
+  const ip = document.getElementById("pp4Input").value.trim();
+  const box = document.getElementById("pp4Result");
+  if (!ip) return;
+  try {
+    const r = await fetch(`https://ipwho.is/${encodeURIComponent(ip)}`);
+    const d = await r.json();
+    box.innerHTML = d.success
+      ? `<strong>IP:</strong> ${d.ip} | <strong>Ülke:</strong> ${d.country} | <strong>Şehir:</strong> ${d.city} | <strong>ISP:</strong> ${d.connection?.isp || "-"}`
+      : "IP bilgisi alınamadı.";
+  } catch (e) {
+    box.innerHTML = "Hata: " + e.message;
+  }
+  await logAction(`P4 IP & Ağ Kişi İz: ${ip}`);
+});
+
+document.getElementById("pp5Btn").addEventListener("click", async () => {
+  if (!currentUser?.premium && currentUser?.role !== "admin") return;
+  const base = document.getElementById("pp5Input").value.trim().replace(/^@/, "");
+  const box = document.getElementById("pp5Result");
+  if (!base) return;
+  const vars = [base, `${base}_tr`, `${base}1`, `${base}_official`, `real_${base}`];
+  box.innerHTML = vars
+    .map((v) => `• <code>${v}</code> — <a href="https://github.com/${encodeURIComponent(v)}" target="_blank" style="color:#00a8ff;">GitHub</a> | <a href="https://www.tiktok.com/@${encodeURIComponent(v)}" target="_blank" style="color:#00a8ff;">TikTok</a>`)
+    .join("<br>");
+  await logAction(`P5 Nick Varyasyon Sorgu: ${base}`);
+});
+
+// ADMİN 1: DİSCORD ID EKLE
 document.getElementById("saveDiscordIdBtn").addEventListener("click", async () => {
   if (!currentUser || currentUser.role !== "admin") return;
   const idVal = document.getElementById("adminTargetId").value.trim();
@@ -1059,7 +1199,73 @@ document.getElementById("saveDiscordIdBtn").addEventListener("click", async () =
   }
 });
 
-// 13. ADMİN: ÖZEL SİTE KAPAT / SİL
+// ADMİN 2: TİKTOK VERİ EKLE
+document.getElementById("saveTiktokCacheBtn").addEventListener("click", async () => {
+  if (!currentUser || currentUser.role !== "admin") return;
+  const u = document.getElementById("admTtUser").value.trim().replace(/^@/, "").toLowerCase();
+  const nick = document.getElementById("admTtNick").value.trim();
+  const country = document.getElementById("admTtCountry").value.trim();
+  const lang = document.getElementById("admTtLang").value.trim();
+  const followers = document.getElementById("admTtFollowers").value.trim();
+  const following = document.getElementById("admTtFollowing").value.trim();
+  const bio = document.getElementById("admTtBio").value.trim();
+  const box = document.getElementById("adminTiktokResult");
+
+  if (!u) {
+    box.innerHTML = "Kullanıcı adı girin.";
+    return;
+  }
+
+  try {
+    await fetchBinData();
+    binState.tiktok_cache[u] = {
+      username: u,
+      nickname: nick || u,
+      country: country || "Bilinmiyor",
+      regionCode: country || "-",
+      language: lang || "-",
+      followers: followers || "-",
+      following: following || "-",
+      bio: bio || "-"
+    };
+    await saveBinData();
+    box.innerHTML = `@${u} TikTok profil verisi JSONBin'e kaydedildi.`;
+    await logAction(`Admin TikTok profil kaydı güncelledi: @${u}`);
+  } catch (err) {
+    box.innerHTML = "Hata: " + err.message;
+  }
+});
+
+// ADMİN 3: ÜYE YETKİ & BAN
+document.getElementById("saveUserManageBtn").addEventListener("click", async () => {
+  if (!currentUser || currentUser.role !== "admin") return;
+  const target = document.getElementById("admUserTarget").value.trim().toLowerCase();
+  const role = document.getElementById("admUserRole").value;
+  const prem = document.getElementById("admUserPrem").value === "true";
+  const banned = document.getElementById("admUserBan").value === "true";
+  const reason = document.getElementById("admUserBanReason").value.trim() || "Yönetim kararı";
+  const box = document.getElementById("adminUsersResult");
+
+  if (!target) return;
+  try {
+    await fetchBinData();
+    if (!binState.users[target]) {
+      box.innerHTML = `<code>${target}</code> adlı kullanıcı bulunamadı.`;
+      return;
+    }
+    binState.users[target].role = role;
+    binState.users[target].premium = role === "admin" ? true : prem;
+    binState.users[target].banned = banned;
+    binState.users[target].ban_reason = banned ? reason : "";
+    await saveBinData();
+    box.innerHTML = `<code>${target}</code> güncellendi (Rol: ${role}, Premium: ${binState.users[target].premium}, Ban: ${banned}).`;
+    await logAction(`Admin kullanıcı güncelledi: ${target} (rol=${role}, ban=${banned})`);
+  } catch (err) {
+    box.innerHTML = "Hata: " + err.message;
+  }
+});
+
+// ADMİN 4: ÖZEL SİTE KAPAT / SİL
 function findSiteKeyByQuery(queryText) {
   let q = queryText.trim().toLowerCase();
   const matchParam = q.match(/[?&]site=([^&]+)/);
