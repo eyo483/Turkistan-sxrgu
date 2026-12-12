@@ -170,8 +170,7 @@ function syncSessionUI() {
   document.getElementById("customSiteLock").classList.toggle("hidden", isPremium);
   document.getElementById("customSiteWorkspace").classList.toggle("hidden", !isPremium);
 
-  ["premP1", "premP2", "premP3", "premP4", "premP5"].forEach((prefix, idx) => {
-    const num = idx + 1;
+  [1, 2, 3, 4, 5].forEach((num) => {
     document.getElementById(`premP${num}Lock`).classList.toggle("hidden", isPremium);
     document.getElementById(`premP${num}Body`).classList.toggle("hidden", !isPremium);
   });
@@ -324,10 +323,10 @@ document.querySelectorAll(".nav-item").forEach((btn) => {
   });
 });
 
-// 1. IP SORGU
+// 1. IP & KONUM SORGU
 async function runIpLookup(customIp = "") {
   const resBox = document.getElementById("ipResult");
-  resBox.innerHTML = "IP bilgileri sorgulanıyor...";
+  resBox.innerHTML = "IP ve konum bilgileri sorgulanıyor...";
   try {
     let targetIp = customIp.trim();
     if (!targetIp) {
@@ -343,12 +342,12 @@ async function runIpLookup(customIp = "") {
     }
     resBox.innerHTML = `
       <strong>IP:</strong> ${d.ip} (${d.type || "-"})<br>
-      <strong>Ülke / Bölge:</strong> ${d.country || "-"} (${d.country_code || "-"}) / ${d.region || "-"} / ${d.city || "-"}<br>
+      <strong>Konum (Ülke / Bölge / Şehir):</strong> ${d.country || "-"} (${d.country_code || "-"}) / ${d.region || "-"} / ${d.city || "-"}<br>
       <strong>Koordinat:</strong> ${d.latitude}, ${d.longitude} — <a href="https://www.google.com/maps/@${d.latitude},${d.longitude},10z" target="_blank" style="color:#00a8ff;">Haritada Aç</a><br>
       <strong>ISP / ORG / ASN:</strong> ${d.connection?.isp || "-"} / ${d.connection?.org || "-"} / ${d.connection?.asn || "-"}<br>
       <strong>Saat Dilimi:</strong> ${d.timezone?.id || "-"} (${d.timezone?.utc || "-"})
     `;
-    await logAction(`IP sorgulandı: ${targetIp}`);
+    await logAction(`IP & Konum sorgulandı: ${targetIp}`);
   } catch (err) {
     resBox.innerHTML = `IP sorgu hatası: ${err.message}`;
   }
@@ -362,7 +361,7 @@ document.getElementById("myIpBtn").addEventListener("click", () => {
   runIpLookup("");
 });
 
-// 2. TELEFON ANALİZ
+// 2. TELEFON & BÖLGE ANALİZ
 document.getElementById("phoneSearchBtn").addEventListener("click", async () => {
   const raw = document.getElementById("phoneInput").value.trim();
   const resBox = document.getElementById("phoneResult");
@@ -489,44 +488,30 @@ document.getElementById("usernameSearchBtn").addEventListener("click", async () 
   await logAction(`Video/başlık/etiket taraması yapıldı: ${raw}`);
 });
 
-// 4. DİSCORD ID SORGU
-function snowflakeToDate(idStr) {
-  try {
-    const idBig = BigInt(idStr);
-    const discordEpoch = 1420070400000n;
-    const timestamp = Number((idBig >> 22n) + discordEpoch);
-    if (Number.isNaN(timestamp) || timestamp <= 0) return null;
-    return new Date(timestamp);
-  } catch (_) {
-    return null;
-  }
-}
-
+// 4. ID SORGU (KURULUŞ TARİHİ VERMEZ, KAYITLI VERİLERİ GÖSTERİR)
 document.getElementById("discordIdSearchBtn").addEventListener("click", async () => {
   const idVal = document.getElementById("discordIdInput").value.trim();
   const resBox = document.getElementById("discordIdResult");
-  if (!/^\d{17,20}$/.test(idVal)) {
-    resBox.innerHTML = "Lütfen 17-20 haneli geçerli bir Discord ID girin.";
+  if (!idVal) {
+    resBox.innerHTML = "Lütfen bir ID girin.";
     return;
   }
 
-  const createdDate = snowflakeToDate(idVal);
   try {
     await fetchBinData();
   } catch (_) {}
 
   const savedRecord = binState && binState.discord_ids ? binState.discord_ids[idVal] : null;
   resBox.innerHTML = `
-    <strong>Discord ID:</strong> ${idVal}<br>
-    <strong>Hesap Kuruluş Tarihi:</strong> ${createdDate ? createdDate.toLocaleString("tr-TR") : "Hesaplanamadı"}<br>
+    <strong>ID:</strong> ${idVal}<br>
     <strong>Kayıtlı Kullanıcı Adı:</strong> ${savedRecord?.username || "Kayıt yok"}<br>
     <strong>Kayıtlı E-posta:</strong> ${savedRecord?.email || "Kayıt yok"}<br>
-    <strong>Ek Bilgiler / Not:</strong> ${savedRecord?.notes || "Kayıt yok"}
+    <strong>Konum & Ek Bilgiler / Not:</strong> ${savedRecord?.notes || "Kayıt yok"}
   `;
-  await logAction(`Discord ID sorgulandı: ${idVal}`);
+  await logAction(`ID sorgulandı: ${idVal}`);
 });
 
-// 5. TİKTOK SORGU (ÖNBELLEK + OEMBED + PROXY YEDEK)
+// 5. TİKTOK SORGU
 async function buildTiktokProfileCard(rawName) {
   const cleanUser = rawName.trim().replace(/^@/, "");
   try {
@@ -560,7 +545,6 @@ async function buildTiktokProfileCard(rawName) {
     }
   } catch (_) {}
 
-  // AllOrigins açık okuma yedeği ile sayfa meta/JSON alanlarını deneme
   try {
     const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(`https://www.tiktok.com/@${cleanUser}`)}`;
     const pRes = await fetch(proxyUrl);
@@ -721,70 +705,25 @@ document.getElementById("exportJsonBtn").addEventListener("click", async () => {
 
 // GENEL 5 KİŞİ SORGUSU
 document.getElementById("pGhBtn").addEventListener("click", async () => {
-  const u = document.getElementById("pGhInput").value.trim();
+  const ip = document.getElementById("pGhInput").value.trim();
   const box = document.getElementById("pGhResult");
-  if (!u) return;
-  box.innerHTML = "GitHub profili sorgulanıyor...";
+  if (!ip) return;
+  box.innerHTML = "Konum ve ağ bilgileri getiriliyor...";
   try {
-    const r = await fetch(`https://api.github.com/users/${encodeURIComponent(u)}`);
-    if (!r.ok) {
-      box.innerHTML = "GitHub kullanıcısı bulunamadı.";
-      return;
-    }
+    const r = await fetch(`https://ipwho.is/${encodeURIComponent(ip)}`);
     const d = await r.json();
-    box.innerHTML = `
-      <strong>Kullanıcı:</strong> ${d.login} (${d.name || "-"})<br>
-      <strong>Biyografi:</strong> ${d.bio || "-"}<br>
-      <strong>Konum / Blog:</strong> ${d.location || "-"} / ${d.blog || "-"}<br>
-      <strong>Repo / Takipçi / Takip:</strong> ${d.public_repos} / ${d.followers} / ${d.following}<br>
-      <a href="${d.html_url}" target="_blank" style="color:#00a8ff;">Profili Aç</a>
-    `;
-    await logAction(`GitHub kişi sorgu: ${u}`);
+    box.innerHTML = d.success
+      ? `<strong>IP:</strong> ${d.ip}<br><strong>Konum:</strong> ${d.country} / ${d.region} / ${d.city}<br><strong>Koordinat:</strong> ${d.latitude}, ${d.longitude} — <a href="https://www.google.com/maps/@${d.latitude},${d.longitude},10z" target="_blank" style="color:#00a8ff;">Haritada Aç</a><br><strong>Sağlayıcı / ISP:</strong> ${d.connection?.isp || "-"}`
+      : "IP bilgisi bulunamadı.";
+    await logAction(`1. Kişi Konum & IP İz: ${ip}`);
   } catch (e) {
     box.innerHTML = "Hata: " + e.message;
   }
 });
 
 document.getElementById("pYtBtn").addEventListener("click", async () => {
-  const q = document.getElementById("pYtInput").value.trim();
+  const mail = document.getElementById("pYtInput").value.trim();
   const box = document.getElementById("pYtResult");
-  if (!q) return;
-  const clean = q.replace(/^@/, "");
-  box.innerHTML = `
-    <strong>Kanal Bağlantısı:</strong> <a href="https://www.youtube.com/@${encodeURIComponent(clean)}" target="_blank" style="color:#00a8ff;">youtube.com/@${clean}</a><br>
-    <strong>İçerik Arama:</strong> <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" style="color:#00a8ff;">YouTube'da Ara</a>
-  `;
-  await logAction(`YouTube kişi sorgu: ${q}`);
-});
-
-document.getElementById("pRdBtn").addEventListener("click", async () => {
-  const u = document.getElementById("pRdInput").value.trim().replace(/^u\//i, "");
-  const box = document.getElementById("pRdResult");
-  if (!u) return;
-  box.innerHTML = "Reddit hesabı kontrol ediliyor...";
-  try {
-    const r = await fetch(`https://www.reddit.com/user/${encodeURIComponent(u)}/about.json`);
-    if (r.status === 200) {
-      const d = (await r.json())?.data || {};
-      const created = d.created_utc ? new Date(d.created_utc * 1000).toLocaleString("tr-TR") : "-";
-      box.innerHTML = `
-        <strong>Kullanıcı:</strong> u/${d.name || u}<br>
-        <strong>Kuruluş:</strong> ${created}<br>
-        <strong>Link / Yorum Karma:</strong> ${d.link_karma ?? 0} / ${d.comment_karma ?? 0}<br>
-        <a href="https://www.reddit.com/user/${encodeURIComponent(u)}/" target="_blank" style="color:#00a8ff;">Profili Aç</a>
-      `;
-    } else {
-      box.innerHTML = `Hesap bulunamadı veya askıda: u/${u}`;
-    }
-    await logAction(`Reddit kişi sorgu: ${u}`);
-  } catch (e) {
-    box.innerHTML = "Hata: " + e.message;
-  }
-});
-
-document.getElementById("pMailBtn").addEventListener("click", async () => {
-  const mail = document.getElementById("pMailInput").value.trim();
-  const box = document.getElementById("pMailResult");
   if (!mail.includes("@")) {
     box.innerHTML = "Geçerli bir e-posta adresi girin.";
     return;
@@ -794,10 +733,58 @@ document.getElementById("pMailBtn").addEventListener("click", async () => {
   box.innerHTML = `
     <strong>E-posta:</strong> ${mail}<br>
     <strong>Kullanıcı Kısmı:</strong> ${localPart}<br>
-    <strong>Sağlayıcı / Alan Adı:</strong> ${domainPart}<br>
-    <strong>Gravatar Avatar URL:</strong> <a href="https://www.gravatar.com/avatar/${hash}" target="_blank" style="color:#00a8ff;">Gravatar Görüntüle</a>
+    <strong>Sağlayıcı / Domain:</strong> ${domainPart}<br>
+    <strong>Gravatar Avatar:</strong> <a href="https://www.gravatar.com/avatar/${hash}" target="_blank" style="color:#00a8ff;">Avatar Bağlantısı</a>
   `;
-  await logAction(`E-posta kişi iz sorgu: ${mail}`);
+  await logAction(`2. Kişi E-posta & İz: ${mail}`);
+});
+
+document.getElementById("pRdBtn").addEventListener("click", async () => {
+  const u = document.getElementById("pRdInput").value.trim();
+  const box = document.getElementById("pRdResult");
+  if (!u) return;
+  box.innerHTML = "GitHub profili sorgulanıyor...";
+  try {
+    const r = await fetch(`https://api.github.com/users/${encodeURIComponent(u)}`);
+    if (!r.ok) {
+      box.innerHTML = "GitHub profili bulunamadı.";
+      return;
+    }
+    const d = await r.json();
+    box.innerHTML = `
+      <strong>Kullanıcı:</strong> ${d.login} (${d.name || "-"})<br>
+      <strong>Konum:</strong> ${d.location || "-"}<br>
+      <strong>Biyografi:</strong> ${d.bio || "-"}<br>
+      <strong>Repo / Takipçi:</strong> ${d.public_repos} / ${d.followers}<br>
+      <a href="${d.html_url}" target="_blank" style="color:#00a8ff;">Profili Aç</a>
+    `;
+    await logAction(`3. Kişi GitHub Profil: ${u}`);
+  } catch (e) {
+    box.innerHTML = "Hata: " + e.message;
+  }
+});
+
+document.getElementById("pMailBtn").addEventListener("click", async () => {
+  const u = document.getElementById("pMailInput").value.trim().replace(/^u\//i, "");
+  const box = document.getElementById("pMailResult");
+  if (!u) return;
+  box.innerHTML = "Reddit hesabı kontrol ediliyor...";
+  try {
+    const r = await fetch(`https://www.reddit.com/user/${encodeURIComponent(u)}/about.json`);
+    if (r.status === 200) {
+      const d = (await r.json())?.data || {};
+      box.innerHTML = `
+        <strong>Kullanıcı:</strong> u/${d.name || u}<br>
+        <strong>Link / Yorum Karma:</strong> ${d.link_karma ?? 0} / ${d.comment_karma ?? 0}<br>
+        <a href="https://www.reddit.com/user/${encodeURIComponent(u)}/" target="_blank" style="color:#00a8ff;">Profili Aç</a>
+      `;
+    } else {
+      box.innerHTML = `Hesap bulunamadı veya askıda: u/${u}`;
+    }
+    await logAction(`4. Kişi Reddit Hesap: ${u}`);
+  } catch (e) {
+    box.innerHTML = "Hata: " + e.message;
+  }
 });
 
 document.getElementById("pSocBtn").addEventListener("click", async () => {
@@ -815,7 +802,7 @@ document.getElementById("pSocBtn").addEventListener("click", async () => {
   box.innerHTML = links
     .map(([name, url]) => `• <strong>${name}:</strong> <a href="${url}" target="_blank" style="color:#00a8ff;">${url}</a>`)
     .join("<br>");
-  await logAction(`Sosyal kişi sorgu: ${nick}`);
+  await logAction(`5. Kişi Sosyal Bağlantı: ${nick}`);
 });
 
 // PREMİUM: İSTEDİĞİNİZ KODLAR (LİSTELE + HER BİRİNİ AYRI .TXT İNDİR)
@@ -1096,64 +1083,66 @@ document.getElementById("closeStandaloneBtn").addEventListener("click", () => {
 // PREMİUM 5 KİŞİ SORGUSU
 document.getElementById("pp1Btn").addEventListener("click", async () => {
   if (!currentUser?.premium && currentUser?.role !== "admin") return;
-  const q = document.getElementById("pp1Input").value.trim().replace(/^@/, "");
+  const mail = document.getElementById("pp1Input").value.trim();
+  const loc = document.getElementById("pp1LocInput").value.trim();
   const box = document.getElementById("pp1Result");
-  if (!q) return;
+  if (!mail.includes("@")) {
+    box.innerHTML = "Geçerli bir e-posta adresi girin.";
+    return;
+  }
+  const [userPart, domainPart] = mail.split("@");
+  const gHash = await hashText(mail.toLowerCase());
   box.innerHTML = `
-    <strong>Hedef:</strong> ${q}<br>
-    • <strong>GitHub:</strong> <a href="https://github.com/${encodeURIComponent(q)}" target="_blank" style="color:#00a8ff;">Profil</a><br>
-    • <strong>TikTok:</strong> <a href="https://www.tiktok.com/@${encodeURIComponent(q)}" target="_blank" style="color:#00a8ff;">Profil</a><br>
-    • <strong>Reddit:</strong> <a href="https://www.reddit.com/user/${encodeURIComponent(q)}/" target="_blank" style="color:#00a8ff;">Profil</a><br>
-    • <strong>YouTube:</strong> <a href="https://www.youtube.com/@${encodeURIComponent(q)}" target="_blank" style="color:#00a8ff;">Kanal</a>
+    <strong>E-posta:</strong> ${mail}<br>
+    <strong>Kullanıcı Kısmı:</strong> ${userPart}<br>
+    <strong>Sağlayıcı / Alan Adı:</strong> ${domainPart}<br>
+    <strong>Belirtilen Konum Notu:</strong> ${loc || "Belirtilmedi"}<br>
+    <strong>Gravatar:</strong> <a href="https://www.gravatar.com/avatar/${gHash}" target="_blank" style="color:#00a8ff;">Profil Avatarı</a>
   `;
-  await logAction(`P1 Kişi Derin İz: ${q}`);
+  await logAction(`P1 Kişi E-posta & Konum İz: ${mail}`);
 });
 
 document.getElementById("pp2Btn").addEventListener("click", async () => {
   if (!currentUser?.premium && currentUser?.role !== "admin") return;
-  const q = document.getElementById("pp2Input").value.trim();
+  const ip = document.getElementById("pp2Input").value.trim();
   const box = document.getElementById("pp2Result");
-  if (!q) return;
-  box.innerHTML = await buildTiktokProfileCard(q);
-  await logAction(`P2 TikTok Kayıt Sorgu: ${q}`);
+  if (!ip) return;
+  box.innerHTML = "IP konum verileri çekiliyor...";
+  try {
+    const r = await fetch(`https://ipwho.is/${encodeURIComponent(ip)}`);
+    const d = await r.json();
+    box.innerHTML = d.success
+      ? `<strong>IP:</strong> ${d.ip}<br><strong>Ülke / Şehir:</strong> ${d.country} / ${d.region} / ${d.city}<br><strong>Koordinat:</strong> ${d.latitude}, ${d.longitude} — <a href="https://www.google.com/maps/@${d.latitude},${d.longitude},11z" target="_blank" style="color:#00a8ff;">Haritada Aç</a><br><strong>ISP / ASN:</strong> ${d.connection?.isp || "-"} / ${d.connection?.asn || "-"}`
+      : "IP bilgisi alınamadı.";
+  } catch (e) {
+    box.innerHTML = "Hata: " + e.message;
+  }
+  await logAction(`P2 Kişi IP & Şehir Harita: ${ip}`);
 });
 
 document.getElementById("pp3Btn").addEventListener("click", async () => {
   if (!currentUser?.premium && currentUser?.role !== "admin") return;
   const idVal = document.getElementById("pp3Input").value.trim();
   const box = document.getElementById("pp3Result");
-  if (!/^\d{17,20}$/.test(idVal)) {
-    box.innerHTML = "Geçerli bir Discord ID girin.";
-    return;
-  }
-  const dt = snowflakeToDate(idVal);
+  if (!idVal) return;
   try { await fetchBinData(); } catch (_) {}
   const rec = binState?.discord_ids?.[idVal];
   box.innerHTML = `
     <strong>ID:</strong> ${idVal}<br>
-    <strong>Kuruluş:</strong> ${dt ? dt.toLocaleString("tr-TR") : "-"}<br>
     <strong>Kayıtlı Kullanıcı:</strong> ${rec?.username || "-"}<br>
     <strong>Kayıtlı E-posta:</strong> ${rec?.email || "-"}<br>
-    <strong>Notlar:</strong> ${rec?.notes || "-"}
+    <strong>Konum & Notlar:</strong> ${rec?.notes || "-"}
   `;
-  await logAction(`P3 Discord ID Detay: ${idVal}`);
+  await logAction(`P3 Kişi ID Kayıt Detay: ${idVal}`);
 });
 
 document.getElementById("pp4Btn").addEventListener("click", async () => {
   if (!currentUser?.premium && currentUser?.role !== "admin") return;
-  const ip = document.getElementById("pp4Input").value.trim();
+  const q = document.getElementById("pp4Input").value.trim();
   const box = document.getElementById("pp4Result");
-  if (!ip) return;
-  try {
-    const r = await fetch(`https://ipwho.is/${encodeURIComponent(ip)}`);
-    const d = await r.json();
-    box.innerHTML = d.success
-      ? `<strong>IP:</strong> ${d.ip} | <strong>Ülke:</strong> ${d.country} | <strong>Şehir:</strong> ${d.city} | <strong>ISP:</strong> ${d.connection?.isp || "-"}`
-      : "IP bilgisi alınamadı.";
-  } catch (e) {
-    box.innerHTML = "Hata: " + e.message;
-  }
-  await logAction(`P4 IP & Ağ Kişi İz: ${ip}`);
+  if (!q) return;
+  box.innerHTML = await buildTiktokProfileCard(q);
+  await logAction(`P4 TikTok Kayıt Sorgu: ${q}`);
 });
 
 document.getElementById("pp5Btn").addEventListener("click", async () => {
@@ -1168,7 +1157,7 @@ document.getElementById("pp5Btn").addEventListener("click", async () => {
   await logAction(`P5 Nick Varyasyon Sorgu: ${base}`);
 });
 
-// ADMİN 1: DİSCORD ID EKLE
+// ADMİN 1: ID KAYIT EKLE
 document.getElementById("saveDiscordIdBtn").addEventListener("click", async () => {
   if (!currentUser || currentUser.role !== "admin") return;
   const idVal = document.getElementById("adminTargetId").value.trim();
@@ -1177,8 +1166,8 @@ document.getElementById("saveDiscordIdBtn").addEventListener("click", async () =
   const extraVal = document.getElementById("adminTargetExtra").value.trim();
   const resBox = document.getElementById("adminIdResult");
 
-  if (!/^\d{17,20}$/.test(idVal)) {
-    resBox.innerHTML = "Geçerli bir Discord ID girin.";
+  if (!idVal) {
+    resBox.innerHTML = "Geçerli bir ID girin.";
     return;
   }
 
@@ -1192,8 +1181,8 @@ document.getElementById("saveDiscordIdBtn").addEventListener("click", async () =
       updated_at: new Date().toISOString()
     };
     await saveBinData();
-    resBox.innerHTML = `Discord ID <code>${idVal}</code> başarıyla kaydedildi.`;
-    await logAction(`Admin Discord ID bilgisi ekledi/güncelledi: ${idVal}`);
+    resBox.innerHTML = `ID <code>${idVal}</code> başarıyla kaydedildi.`;
+    await logAction(`Admin ID bilgisi ekledi/güncelledi: ${idVal}`);
   } catch (err) {
     resBox.innerHTML = `Kayıt hatası: ${err.message}`;
   }
