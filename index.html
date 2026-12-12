@@ -103,10 +103,10 @@
       <aside class="sidebar glass-card">
         <div class="sidebar-label">GENEL İŞLEMLER</div>
         <nav class="nav-list">
-          <button class="nav-item active" data-menu="ip">IP Sorgu</button>
-          <button class="nav-item" data-menu="phone">Telefon Bilgi</button>
+          <button class="nav-item active" data-menu="ip">IP & Konum Sorgu</button>
+          <button class="nav-item" data-menu="phone">Telefon & Bölge Bilgi</button>
           <button class="nav-item" data-menu="username">Video & Etiket Tarama</button>
-          <button class="nav-item" data-menu="discord">Discord ID Sorgu</button>
+          <button class="nav-item" data-menu="discord">ID Sorgu (Kayıt)</button>
           <button class="nav-item" data-menu="tiktok">TikTok Sorgu</button>
           <button class="nav-item" data-menu="snipe">Discord Davet Kontrol</button>
           <button class="nav-item" data-menu="webhook-spam">Webhook Spam</button>
@@ -115,11 +115,11 @@
 
         <div class="sidebar-label">GENEL KİŞİ SORGULARI (5)</div>
         <nav class="nav-list">
-          <button class="nav-item" data-menu="person-gh">1. GitHub Kişi Sorgu</button>
-          <button class="nav-item" data-menu="person-yt">2. YouTube Kişi Sorgu</button>
-          <button class="nav-item" data-menu="person-rd">3. Reddit Kişi Sorgu</button>
-          <button class="nav-item" data-menu="person-mail">4. E-posta & İz Sorgu</button>
-          <button class="nav-item" data-menu="person-soc">5. Sosyal Kişi Sorgu</button>
+          <button class="nav-item" data-menu="person-gh">1. Kişi Konum & IP İz</button>
+          <button class="nav-item" data-menu="person-yt">2. Kişi E-posta & İz</button>
+          <button class="nav-item" data-menu="person-rd">3. Kişi GitHub Profil</button>
+          <button class="nav-item" data-menu="person-mail">4. Kişi Reddit Hesap</button>
+          <button class="nav-item" data-menu="person-soc">5. Kişi Sosyal Bağlantı</button>
         </nav>
 
         <div class="sidebar-label">PREMİUM MENÜ</div>
@@ -131,16 +131,16 @@
             Özel Site Aç & Çalıştır <span class="mini-tag">PREMİUM</span>
           </button>
           <button class="nav-item premium-nav" data-menu="prem-p1">
-            P1. Kişi Derin İz <span class="mini-tag">PREMİUM</span>
+            P1. Kişi E-posta & Konum İz <span class="mini-tag">PREMİUM</span>
           </button>
           <button class="nav-item premium-nav" data-menu="prem-p2">
-            P2. TikTok Kayıt Sorgu <span class="mini-tag">PREMİUM</span>
+            P2. Kişi IP & Şehir Harita <span class="mini-tag">PREMİUM</span>
           </button>
           <button class="nav-item premium-nav" data-menu="prem-p3">
-            P3. Discord ID Detay <span class="mini-tag">PREMİUM</span>
+            P3. Kişi ID Kayıt Detay <span class="mini-tag">PREMİUM</span>
           </button>
           <button class="nav-item premium-nav" data-menu="prem-p4">
-            P4. IP & Ağ Kişi İz <span class="mini-tag">PREMİUM</span>
+            P4. TikTok Kayıt Sorgu <span class="mini-tag">PREMİUM</span>
           </button>
           <button class="nav-item premium-nav" data-menu="prem-p5">
             P5. Nick Varyasyon Sorgu <span class="mini-tag">PREMİUM</span>
@@ -151,7 +151,7 @@
           <div class="sidebar-label">ADMİN PANELİ</div>
           <nav class="nav-list">
             <button class="nav-item admin-nav" data-menu="admin-ids">
-              Discord ID Ekle <span class="mini-tag admin-tag">ADMİN</span>
+              ID Kayıt Ekle <span class="mini-tag admin-tag">ADMİN</span>
             </button>
             <button class="nav-item admin-nav" data-menu="admin-tiktok">
               TikTok Veri Ekle <span class="mini-tag admin-tag">ADMİN</span>
@@ -167,11 +167,11 @@
       </aside>
 
       <section class="content-area">
-        <!-- 1. IP SORGU -->
+        <!-- 1. IP & KONUM SORGU -->
         <div id="menu-ip" class="panel-view active glass-card">
           <div class="panel-header">
-            <h2>IP Sorgu</h2>
-            <p>Hedef veya kendi IP adresinin coğrafi, ağ ve ASN detaylarını getirir.</p>
+            <h2>IP & Konum Sorgu</h2>
+            <p>Hedef veya kendi IP adresinin ülke, şehir, koordinat, harita ve ağ bilgilerini getirir.</p>
           </div>
           <div class="row-gap">
             <input type="text" id="ipInput" placeholder="IP adresi girin (boş bırakırsanız kendi IP'niz sorgulanır)" />
@@ -181,11 +181,11 @@
           <div id="ipResult" class="result-box"></div>
         </div>
 
-        <!-- 2. TELEFON BİLGİ -->
+        <!-- 2. TELEFON & BÖLGE BİLGİ -->
         <div id="menu-phone" class="panel-view glass-card">
           <div class="panel-header">
-            <h2>Telefon Numarası Analizi</h2>
-            <p>Uluslararası format (+90..., +62... vb.) üzerinden ülke, bölge, saat dilimi ve hat türü bilgisi çıkarır.</p>
+            <h2>Telefon & Bölge Analizi</h2>
+            <p>Uluslararası format (+90..., +62... vb.) üzerinden ülke, bölge ve saat dilimi bilgisini çıkarır.</p>
           </div>
           <div class="row-gap">
             <input type="text" id="phoneInput" placeholder="Örn: +905551234567" />
@@ -198,7 +198,7 @@
         <div id="menu-username" class="panel-view glass-card">
           <div class="panel-header">
             <h2>Video, Başlık & # Etiket Tarama</h2>
-            <p>İsim veya kelimeyi girin; açık platformlardaki video başlıkları, içerikler ve # etiket eşleşmelerini platform bazında listeleyin.</p>
+            <p>İsim veya kelimeyi girin; açık platformlardaki video/proje başlıkları ve # etiket eşleşmelerini listeleyin.</p>
           </div>
           <div class="row-gap">
             <input type="text" id="usernameSearchInput" placeholder="İsim, konu veya #etiket girin (Örn: eyo veya #turkistan)" />
@@ -207,14 +207,14 @@
           <div id="usernameResult" class="result-box"></div>
         </div>
 
-        <!-- 4. DİSCORD ID SORGU -->
+        <!-- 4. ID SORGU (KURULUŞ TARİHİ YOK, SADECE KAYITLI KİŞİ/HESAP BİLGİSİ) -->
         <div id="menu-discord" class="panel-view glass-card">
           <div class="panel-header">
-            <h2>Discord ID Sorgu</h2>
-            <p>Snowflake ID'den hesap oluşturma tarihini hesaplar ve adminlerin eklediği kayıtlı bilgileri getirir.</p>
+            <h2>ID Sorgu</h2>
+            <p>Girilen ID için veritabanındaki kayıtlı kullanıcı adı, e-posta, konum ve not bilgilerini getirir.</p>
           </div>
           <div class="row-gap">
-            <input type="text" id="discordIdInput" placeholder="Discord ID girin (Örn: 789123456789012345)" />
+            <input type="text" id="discordIdInput" placeholder="ID girin (Örn: 789123456789012345)" />
             <button id="discordIdSearchBtn" class="btn btn-primary">ID Sorgula</button>
           </div>
           <div id="discordIdResult" class="result-box"></div>
@@ -291,55 +291,55 @@
         <!-- GENEL KİŞİ SORGULARI (5 AYRI MENÜ) -->
         <div id="menu-person-gh" class="panel-view glass-card">
           <div class="panel-header">
-            <h2>1. GitHub Kişi Sorgu</h2>
-            <p>Kişinin GitHub kullanıcı adına göre açık profil, biyografi, repo ve takipçi verilerini getirir.</p>
+            <h2>1. Kişi Konum & IP/Ağ İz Sorgu</h2>
+            <p>IP veya konum/şehir bilgisi girerek bölge, koordinat, harita ve sağlayıcı detaylarını getirir.</p>
           </div>
           <div class="row-gap">
-            <input type="text" id="pGhInput" placeholder="GitHub kullanıcı adı girin" />
-            <button id="pGhBtn" class="btn btn-primary">Kişiyi Sorgula</button>
+            <input type="text" id="pGhInput" placeholder="IP adresi girin (Örn: 8.8.8.8)" />
+            <button id="pGhBtn" class="btn btn-primary">Konum & Ağ Sorgula</button>
           </div>
           <div id="pGhResult" class="result-box"></div>
         </div>
 
         <div id="menu-person-yt" class="panel-view glass-card">
           <div class="panel-header">
-            <h2>2. YouTube Kişi Sorgu</h2>
-            <p>Kişi/kanal adına göre YouTube kanal ve arama bağlantıları üretir.</p>
+            <h2>2. Kişi E-posta & İz Sorgu</h2>
+            <p>E-posta adresinin kullanıcı adı, servis sağlayıcı ve açık Gravatar izini analiz eder.</p>
           </div>
           <div class="row-gap">
-            <input type="text" id="pYtInput" placeholder="Kişi veya kanal adı girin" />
-            <button id="pYtBtn" class="btn btn-primary">Kanal & İz Ara</button>
+            <input type="text" id="pYtInput" placeholder="Örn: kisi@gmail.com" />
+            <button id="pYtBtn" class="btn btn-primary">E-posta Analiz Et</button>
           </div>
           <div id="pYtResult" class="result-box"></div>
         </div>
 
         <div id="menu-person-rd" class="panel-view glass-card">
           <div class="panel-header">
-            <h2>3. Reddit Kişi Sorgu</h2>
-            <p>Reddit kullanıcı adına göre açık hesap profilini ve varlık durumunu kontrol eder.</p>
+            <h2>3. Kişi GitHub Profil Sorgu</h2>
+            <p>Kişinin GitHub kullanıcı adına göre açık profil, konum, biyografi ve repo bilgilerini getirir.</p>
           </div>
           <div class="row-gap">
-            <input type="text" id="pRdInput" placeholder="Reddit kullanıcı adı girin" />
-            <button id="pRdBtn" class="btn btn-primary">Hesabı Kontrol Et</button>
+            <input type="text" id="pRdInput" placeholder="GitHub kullanıcı adı girin" />
+            <button id="pRdBtn" class="btn btn-primary">Profili Sorgula</button>
           </div>
           <div id="pRdResult" class="result-box"></div>
         </div>
 
         <div id="menu-person-mail" class="panel-view glass-card">
           <div class="panel-header">
-            <h2>4. E-posta & Alan Adı Kişi İz Sorgu</h2>
-            <p>Girilen e-posta adresinin kullanıcı adı, servis sağlayıcı ve Gravatar izini analiz eder.</p>
+            <h2>4. Kişi Reddit Hesap Sorgu</h2>
+            <p>Reddit kullanıcı adına göre açık hesap profilini ve karma/bağlantı bilgilerini kontrol eder.</p>
           </div>
           <div class="row-gap">
-            <input type="text" id="pMailInput" placeholder="Örn: kisi@gmail.com" />
-            <button id="pMailBtn" class="btn btn-primary">E-posta Analiz Et</button>
+            <input type="text" id="pMailInput" placeholder="Reddit kullanıcı adı girin" />
+            <button id="pMailBtn" class="btn btn-primary">Hesabı Kontrol Et</button>
           </div>
           <div id="pMailResult" class="result-box"></div>
         </div>
 
         <div id="menu-person-soc" class="panel-view glass-card">
           <div class="panel-header">
-            <h2>5. Sosyal Kişi Sorgu</h2>
+            <h2>5. Kişi Sosyal Bağlantı Sorgu</h2>
             <p>Girilen kişi nick'i için açık sosyal platform profillerini listeler.</p>
           </div>
           <div class="row-gap">
@@ -446,29 +446,30 @@
         <!-- PREMİUM 5 KİŞİ SORGUSU -->
         <div id="menu-prem-p1" class="panel-view glass-card">
           <div class="panel-header">
-            <h2>P1. Kişi Derin İz Analizi</h2>
-            <p>Kişi adı veya nick'i için GitHub, Reddit ve sosyal bağlantıların birleşik özetini çıkarır.</p>
+            <h2>P1. Kişi E-posta & Konum İz Sorgu</h2>
+            <p>E-posta adresi ve isteğe bağlı konum/şehir notu üzerinden detaylı iz raporu çıkarır.</p>
           </div>
           <div id="premP1Lock" class="lock-box hidden">Bu sorgu yalnızca <strong>Premium</strong> üyeler içindir.</div>
           <div id="premP1Body" class="form-stack">
-            <div class="row-gap">
-              <input type="text" id="pp1Input" placeholder="Hedef kişi adı veya nick" />
-              <button id="pp1Btn" class="btn btn-primary">Derin İz Çıkar</button>
+            <div class="grid-2">
+              <input type="text" id="pp1Input" placeholder="E-posta adresi (Örn: ornek@mail.com)" />
+              <input type="text" id="pp1LocInput" placeholder="Bilinen şehir / konum (opsiyonel)" />
             </div>
+            <button id="pp1Btn" class="btn btn-primary">E-posta & Konum İz Çıkar</button>
             <div id="pp1Result" class="result-box"></div>
           </div>
         </div>
 
         <div id="menu-prem-p2" class="panel-view glass-card">
           <div class="panel-header">
-            <h2>P2. TikTok Kayıt & Detay Sorgu</h2>
-            <p>JSONBin kayıtlı TikTok profil verilerini ve ülke/bölge/istatistik detaylarını getirir.</p>
+            <h2>P2. Kişi IP & Şehir Harita Sorgu</h2>
+            <p>IP adresinin şehir, bölge, koordinat, ISP/ASN ve harita bağlantısını getirir.</p>
           </div>
           <div id="premP2Lock" class="lock-box hidden">Bu sorgu yalnızca <strong>Premium</strong> üyeler içindir.</div>
           <div id="premP2Body" class="form-stack">
             <div class="row-gap">
-              <input type="text" id="pp2Input" placeholder="TikTok kullanıcı adı" />
-              <button id="pp2Btn" class="btn btn-primary">Kayıtlı Detay Çek</button>
+              <input type="text" id="pp2Input" placeholder="IP adresi girin" />
+              <button id="pp2Btn" class="btn btn-primary">IP & Konum Çek</button>
             </div>
             <div id="pp2Result" class="result-box"></div>
           </div>
@@ -476,14 +477,14 @@
 
         <div id="menu-prem-p3" class="panel-view glass-card">
           <div class="panel-header">
-            <h2>P3. Discord ID Detaylı Kişi Sorgu</h2>
-            <p>Discord ID'nin kuruluş zamanı, timestamp, yaş ve kayıtlı tüm detaylarını gösterir.</p>
+            <h2>P3. Kişi ID Kayıt Detay Sorgu</h2>
+            <p>ID için veritabanındaki kayıtlı kullanıcı adı, e-posta, konum ve not detaylarını gösterir.</p>
           </div>
           <div id="premP3Lock" class="lock-box hidden">Bu sorgu yalnızca <strong>Premium</strong> üyeler içindir.</div>
           <div id="premP3Body" class="form-stack">
             <div class="row-gap">
-              <input type="text" id="pp3Input" placeholder="Discord ID girin" />
-              <button id="pp3Btn" class="btn btn-primary">Detaylı Sorgula</button>
+              <input type="text" id="pp3Input" placeholder="ID girin" />
+              <button id="pp3Btn" class="btn btn-primary">Kayıtlı Detay Sorgula</button>
             </div>
             <div id="pp3Result" class="result-box"></div>
           </div>
@@ -491,14 +492,14 @@
 
         <div id="menu-prem-p4" class="panel-view glass-card">
           <div class="panel-header">
-            <h2>P4. IP & Ağ Kişi İz Sorgu</h2>
-            <p>IP adresinin konum, ASN, sağlayıcı ve harita bilgilerini detaylı formatta sunar.</p>
+            <h2>P4. TikTok Kayıt Sorgu</h2>
+            <p>JSONBin kayıtlı TikTok profil verilerini ve ülke/bölge/istatistik detaylarını getirir.</p>
           </div>
           <div id="premP4Lock" class="lock-box hidden">Bu sorgu yalnızca <strong>Premium</strong> üyeler içindir.</div>
           <div id="premP4Body" class="form-stack">
             <div class="row-gap">
-              <input type="text" id="pp4Input" placeholder="IP adresi girin" />
-              <button id="pp4Btn" class="btn btn-primary">Ağ İzini Getir</button>
+              <input type="text" id="pp4Input" placeholder="TikTok kullanıcı adı" />
+              <button id="pp4Btn" class="btn btn-primary">Kayıtlı Detay Çek</button>
             </div>
             <div id="pp4Result" class="result-box"></div>
           </div>
@@ -519,17 +520,17 @@
           </div>
         </div>
 
-        <!-- ADMİN 1: DİSCORD ID EKLE -->
+        <!-- ADMİN 1: ID KAYIT EKLE -->
         <div id="menu-admin-ids" class="panel-view glass-card">
           <div class="panel-header">
-            <h2>Admin: Discord ID Kayıt Ekle</h2>
-            <p>Sorgulandığında görüntülenecek Discord ID, e-posta ve diğer detayları veritabanına ekler.</p>
+            <h2>Admin: ID Kayıt Ekle</h2>
+            <p>ID sorgulandığında görüntülenecek kullanıcı adı, e-posta, konum ve not bilgilerini veritabanına ekler.</p>
           </div>
           <div id="adminIdLock" class="lock-box hidden">Bu bölüm yalnızca <strong>Admin</strong> yetkisine açıktır.</div>
           <div id="adminIdForm" class="form-stack">
             <div class="grid-2">
               <div class="input-group">
-                <label for="adminTargetId">Discord ID</label>
+                <label for="adminTargetId">Hedef ID</label>
                 <input type="text" id="adminTargetId" placeholder="Örn: 987654321098765432" />
               </div>
               <div class="input-group">
@@ -541,8 +542,8 @@
                 <input type="text" id="adminTargetUsername" placeholder="Örn: hedef_kullanici" />
               </div>
               <div class="input-group">
-                <label for="adminTargetExtra">Ek Bilgiler / Notlar</label>
-                <input type="text" id="adminTargetExtra" placeholder="Örn: Ülke, telefon, not..." />
+                <label for="adminTargetExtra">Konum & Ek Bilgiler / Notlar</label>
+                <input type="text" id="adminTargetExtra" placeholder="Örn: Türkiye / Not..." />
               </div>
             </div>
             <button id="saveDiscordIdBtn" class="btn btn-primary">ID Bilgisini Kaydet</button>
