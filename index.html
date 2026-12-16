@@ -3,51 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TÜRKİSTAN SYSTEMS | OSINT & Sistem Paneli</title>
+  <title>TÜRKİSTAN SYSTEMS | Noel OSINT Paneli</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="bg-grid"></div>
-  <div class="bg-orb orb-1"></div>
-  <div class="bg-orb orb-2"></div>
+  <div class="snow-layer" aria-hidden="true"></div>
 
   <div id="banScreen" class="ban-overlay hidden">
     <div class="ban-card">
-      <div class="ban-badge">ERİŞİM ENGELLENDİ</div>
+      <div class="ban-badge">🎄 ERİŞİM ENGELLENDİ</div>
       <h1>BAN YEDİNİZ</h1>
-      <p id="banReasonText">Sistem kuralları ihlali nedeniyle hesabınız veya erişiminiz askıya alındı.</p>
-      <a href="https://discord.gg/AZBmBjEcwn" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+      <p id="banReasonText">Sistem kuralları ihlali nedeniyle erişiminiz askıya alındı.</p>
+      <a href="https://discord.gg/vM8wRuW8DS" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
         Destek Sunucusu
       </a>
     </div>
   </div>
 
-  <!-- ÖZEL SİTE DOĞRUDAN AÇILMA GÖRÜNÜMÜ -->
-  <section id="standaloneCustomSiteView" class="standalone-site hidden">
-    <div class="standalone-bar glass-card">
-      <div>
-        <strong id="standaloneSiteTitle">Özel Site</strong>
-        <span id="standaloneSiteMeta" class="muted-inline"></span>
-      </div>
-      <div class="row-gap">
-        <button id="closeStandaloneBtn" class="btn btn-ghost btn-sm">Ana Panele Dön</button>
-      </div>
-    </div>
-    <div id="standaloneSiteBody" class="standalone-body"></div>
-  </section>
-
-  <div id="appShell" class="app-shell">
-    <header class="topbar">
+  <div class="app-shell">
+    <header class="topbar xmas-card">
       <div class="brand">
-        <span class="brand-dot"></span>
+        <span class="brand-badge">🎄</span>
         <div>
           <div class="brand-title">TÜRKİSTAN SYSTEMS</div>
-          <div id="announcementBar" class="brand-sub">Sistem yükleniyor...</div>
+          <div id="announcementBar" class="brand-sub">Noel Özel Sürümü • Sistem yükleniyor...</div>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <a id="supportLinkTop" href="https://discord.gg/AZBmBjEcwn" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+        <a id="supportLinkTop" href="https://discord.gg/vM8wRuW8DS" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
           Destek Sunucusu
         </a>
         <div id="sessionBox" class="session-box hidden">
@@ -55,12 +39,17 @@
           <span id="roleBadge" class="role-pill"></span>
           <button id="logoutBtn" class="btn btn-danger btn-sm">Çıkış</button>
         </div>
+        <button id="menuToggleBtn" class="btn btn-primary btn-sm" title="Tüm İşlemler">☰ İşlemler</button>
       </div>
     </header>
 
+    <!-- YUKARIDAN AŞAĞIYA TÜM İŞLEMLER LİSTESİ -->
+    <nav id="topDropdownMenu" class="dropdown-menu xmas-card hidden"></nav>
+
     <!-- GİRİŞ / KAYIT VE DOĞRULAMA EKRANI -->
     <section id="authSection" class="auth-wrapper">
-      <div class="glass-card auth-card">
+      <div class="xmas-card auth-card">
+        <div class="xmas-banner">❄️ TÜRKİSTAN NOEL GİRİŞ & KAYIT PANELİ ❄️</div>
         <div class="auth-tabs">
           <button id="tabLogin" class="tab-btn active" data-mode="login">Giriş Yap</button>
           <button id="tabRegister" class="tab-btn" data-mode="register">Kayıt Ol</button>
@@ -69,11 +58,11 @@
         <form id="authCredentialsForm" class="form-stack">
           <div class="input-group">
             <label for="authUsername">Kullanıcı Adı</label>
-            <input type="text" id="authUsername" placeholder="Örn: turkistan_user" required minlength="3" />
+            <input type="text" id="authUsername" placeholder="Kullanıcı adınız" required minlength="3" />
           </div>
           <div class="input-group">
             <label for="authPassword">Şifre</label>
-            <input type="password" id="authPassword" placeholder="Şifrenizi girin" required minlength="4" />
+            <input type="password" id="authPassword" placeholder="Şifreniz" required minlength="4" />
           </div>
           <button type="submit" id="sendCodeBtn" class="btn btn-primary btn-full">
             Doğrulama Kodu Gönder
@@ -82,14 +71,14 @@
 
         <form id="authVerifyForm" class="form-stack hidden">
           <div class="info-banner">
-            Doğrulama kodu Discord webhook kanalına gönderildi. Kodun başlığında <strong id="pendingUserLabel"></strong> yer alır.
+            Doğrulama kodu webhook kanalına gönderildi: <strong id="pendingUserLabel"></strong>
           </div>
           <div class="input-group">
-            <label for="verifyCodeInput">6 Haneli Doğrulama Kodu</label>
-            <input type="text" id="verifyCodeInput" placeholder="Örn: 482910" required maxlength="10" />
+            <label for="verifyCodeInput">Doğrulama Kodu</label>
+            <input type="text" id="verifyCodeInput" placeholder="6 haneli kod" required maxlength="10" />
           </div>
           <div class="row-gap">
-            <button type="submit" class="btn btn-primary btn-full">Kodu Onayla ve Gir</button>
+            <button type="submit" class="btn btn-primary btn-full">Onayla ve Gir</button>
             <button type="button" id="backToCredsBtn" class="btn btn-ghost">Geri</button>
           </div>
         </form>
@@ -100,157 +89,180 @@
 
     <!-- ANA PANEL -->
     <main id="dashboardSection" class="dashboard-layout hidden">
-      <aside class="sidebar glass-card">
-        <div class="sidebar-label">GENEL İŞLEMLER</div>
-        <nav class="nav-list">
+      <aside class="sidebar xmas-card">
+        <div class="sidebar-label">🎄 GENEL İŞLEMLER</div>
+        <div class="nav-list">
           <button class="nav-item active" data-menu="ip">IP & Konum Sorgu</button>
-          <button class="nav-item" data-menu="phone">Telefon & Bölge Bilgi</button>
-          <button class="nav-item" data-menu="username">Video & Etiket Tarama</button>
-          <button class="nav-item" data-menu="discord">ID Sorgu (Kayıt)</button>
+          <button class="nav-item" data-menu="phone">Telefon & Bölge Sorgu</button>
+          <button class="nav-item" data-menu="username">Video & #Etiket Tarama</button>
+          <button class="nav-item" data-menu="discord">ID Sorgu</button>
           <button class="nav-item" data-menu="tiktok">TikTok Sorgu</button>
-          <button class="nav-item" data-menu="snipe">Discord Davet Kontrol</button>
+          <button class="nav-item" data-menu="email-lookup">E-posta Sorgu</button>
+          <button class="nav-item" data-menu="person-city">Kişi Şehir & Harita Sorgu</button>
+          <button class="nav-item" data-menu="person-social">Kişi Sosyal İz Sorgu</button>
+          <button class="nav-item" data-menu="invite">Discord Davet Kontrol</button>
           <button class="nav-item" data-menu="webhook-spam">Webhook Spam</button>
-          <button class="nav-item" data-menu="notes">OSINT Not & JSON Yedek</button>
-        </nav>
+        </div>
 
-        <div class="sidebar-label">GENEL KİŞİ SORGULARI (5)</div>
-        <nav class="nav-list">
-          <button class="nav-item" data-menu="person-gh">1. Kişi Konum & IP İz</button>
-          <button class="nav-item" data-menu="person-yt">2. Kişi E-posta & İz</button>
-          <button class="nav-item" data-menu="person-rd">3. Kişi GitHub Profil</button>
-          <button class="nav-item" data-menu="person-mail">4. Kişi Reddit Hesap</button>
-          <button class="nav-item" data-menu="person-soc">5. Kişi Sosyal Bağlantı</button>
-        </nav>
-
-        <div class="sidebar-label">PREMİUM MENÜ</div>
-        <nav class="nav-list">
+        <div class="sidebar-label">❄️ PREMİUM ÖZEL</div>
+        <div class="nav-list">
           <button class="nav-item premium-nav" data-menu="code-gen">
-            İstediğiniz Kodlar (.txt) <span class="mini-tag">PREMİUM</span>
+            İstediğiniz Kodlar <span class="mini-tag">PREMİUM</span>
           </button>
-          <button class="nav-item premium-nav" data-menu="custom-site">
-            Özel Site Aç & Çalıştır <span class="mini-tag">PREMİUM</span>
+          <button class="nav-item premium-nav" data-menu="learn-bot">
+            Mobil/PC Bot Yapma <span class="mini-tag">PREMİUM</span>
           </button>
-          <button class="nav-item premium-nav" data-menu="prem-p1">
-            P1. Kişi E-posta & Konum İz <span class="mini-tag">PREMİUM</span>
+          <button class="nav-item premium-nav" data-menu="learn-site">
+            Mobil/PC Site Yapma <span class="mini-tag">PREMİUM</span>
           </button>
-          <button class="nav-item premium-nav" data-menu="prem-p2">
-            P2. Kişi IP & Şehir Harita <span class="mini-tag">PREMİUM</span>
+          <button class="nav-item premium-nav" data-menu="prem-geo">
+            Konum & Ağ Kişi Sorgu <span class="mini-tag">PREMİUM</span>
           </button>
-          <button class="nav-item premium-nav" data-menu="prem-p3">
-            P3. Kişi ID Kayıt Detay <span class="mini-tag">PREMİUM</span>
+          <button class="nav-item premium-nav" data-menu="prem-nick">
+            Kişi Nick & Varyasyon Sorgu <span class="mini-tag">PREMİUM</span>
           </button>
-          <button class="nav-item premium-nav" data-menu="prem-p4">
-            P4. TikTok Kayıt Sorgu <span class="mini-tag">PREMİUM</span>
-          </button>
-          <button class="nav-item premium-nav" data-menu="prem-p5">
-            P5. Nick Varyasyon Sorgu <span class="mini-tag">PREMİUM</span>
-          </button>
-        </nav>
+        </div>
 
         <div id="adminNavGroup" class="hidden">
-          <div class="sidebar-label">ADMİN PANELİ</div>
-          <nav class="nav-list">
+          <div class="sidebar-label">⭐ ADMİN PANELİ</div>
+          <div class="nav-list">
             <button class="nav-item admin-nav" data-menu="admin-ids">
-              ID Kayıt Ekle <span class="mini-tag admin-tag">ADMİN</span>
+              ID Kayıt & Bağlantı Ekle <span class="mini-tag admin-tag">ADMİN</span>
             </button>
             <button class="nav-item admin-nav" data-menu="admin-tiktok">
-              TikTok Veri Ekle <span class="mini-tag admin-tag">ADMİN</span>
+              TikTok Kayıt Ekle <span class="mini-tag admin-tag">ADMİN</span>
             </button>
             <button class="nav-item admin-nav" data-menu="admin-users">
               Üye Yetki & Ban <span class="mini-tag admin-tag">ADMİN</span>
             </button>
-            <button class="nav-item admin-nav" data-menu="admin-sites">
-              Özel Site Kapat / Sil <span class="mini-tag admin-tag">ADMİN</span>
-            </button>
-          </nav>
+          </div>
         </div>
       </aside>
 
       <section class="content-area">
         <!-- 1. IP & KONUM SORGU -->
-        <div id="menu-ip" class="panel-view active glass-card">
+        <div id="menu-ip" class="panel-view active xmas-card">
           <div class="panel-header">
             <h2>IP & Konum Sorgu</h2>
-            <p>Hedef veya kendi IP adresinin ülke, şehir, koordinat, harita ve ağ bilgilerini getirir.</p>
+            <p>IP adresinin ülke, bölge, şehir, koordinat, harita ve sağlayıcı bilgilerini getirir.</p>
           </div>
           <div class="row-gap">
-            <input type="text" id="ipInput" placeholder="IP adresi girin (boş bırakırsanız kendi IP'niz sorgulanır)" />
+            <input type="text" id="ipInput" placeholder="IP adresi (boşsa kendi IP'niz)" />
             <button id="ipSearchBtn" class="btn btn-primary">Sorgula</button>
             <button id="myIpBtn" class="btn btn-ghost">Kendi IP'm</button>
           </div>
           <div id="ipResult" class="result-box"></div>
         </div>
 
-        <!-- 2. TELEFON & BÖLGE BİLGİ -->
-        <div id="menu-phone" class="panel-view glass-card">
+        <!-- 2. TELEFON & BÖLGE -->
+        <div id="menu-phone" class="panel-view xmas-card">
           <div class="panel-header">
-            <h2>Telefon & Bölge Analizi</h2>
-            <p>Uluslararası format (+90..., +62... vb.) üzerinden ülke, bölge ve saat dilimi bilgisini çıkarır.</p>
+            <h2>Telefon & Bölge Sorgu</h2>
+            <p>Uluslararası telefon kodundan ülke, bölge ve saat dilimini çıkarır.</p>
           </div>
           <div class="row-gap">
             <input type="text" id="phoneInput" placeholder="Örn: +905551234567" />
-            <button id="phoneSearchBtn" class="btn btn-primary">Analiz Et</button>
+            <button id="phoneSearchBtn" class="btn btn-primary">Sorgula</button>
           </div>
           <div id="phoneResult" class="result-box"></div>
         </div>
 
-        <!-- 3. VİDEO, BAŞLIK & # ETİKET TARAMA -->
-        <div id="menu-username" class="panel-view glass-card">
+        <!-- 3. VİDEO & #ETİKET TARAMA -->
+        <div id="menu-username" class="panel-view xmas-card">
           <div class="panel-header">
-            <h2>Video, Başlık & # Etiket Tarama</h2>
-            <p>İsim veya kelimeyi girin; açık platformlardaki video/proje başlıkları ve # etiket eşleşmelerini listeleyin.</p>
+            <h2>Video & #Etiket Tarama</h2>
+            <p>İsim veya kelimeyi platform bazında video/proje başlıkları ve #etiketler ile tarar.</p>
           </div>
           <div class="row-gap">
-            <input type="text" id="usernameSearchInput" placeholder="İsim, konu veya #etiket girin (Örn: eyo veya #turkistan)" />
-            <button id="usernameSearchBtn" class="btn btn-primary">Videoları & Etiketleri Tara</button>
+            <input type="text" id="usernameSearchInput" placeholder="İsim veya #etiket girin" />
+            <button id="usernameSearchBtn" class="btn btn-primary">Tara</button>
           </div>
           <div id="usernameResult" class="result-box"></div>
         </div>
 
-        <!-- 4. ID SORGU (KURULUŞ TARİHİ YOK, SADECE KAYITLI KİŞİ/HESAP BİLGİSİ) -->
-        <div id="menu-discord" class="panel-view glass-card">
+        <!-- 4. TEKİL ID SORGU -->
+        <div id="menu-discord" class="panel-view xmas-card">
           <div class="panel-header">
             <h2>ID Sorgu</h2>
-            <p>Girilen ID için veritabanındaki kayıtlı kullanıcı adı, e-posta, konum ve not bilgilerini getirir.</p>
+            <p>Profil açılış tarihi, kayıtlı Nitro durumu, e-posta, bağlantılar (Spotify/Steam vb.) ve konum/not bilgilerini gösterir.</p>
           </div>
           <div class="row-gap">
-            <input type="text" id="discordIdInput" placeholder="ID girin (Örn: 789123456789012345)" />
-            <button id="discordIdSearchBtn" class="btn btn-primary">ID Sorgula</button>
+            <input type="text" id="discordIdInput" placeholder="Discord ID girin (Örn: 789123456789012345)" />
+            <button id="discordIdSearchBtn" class="btn btn-primary">Sorgula</button>
           </div>
           <div id="discordIdResult" class="result-box"></div>
         </div>
 
-        <!-- 5. TİKTOK SORGU -->
-        <div id="menu-tiktok" class="panel-view glass-card">
+        <!-- 5. TEKİL TİKTOK SORGU -->
+        <div id="menu-tiktok" class="panel-view xmas-card">
           <div class="panel-header">
-            <h2>TikTok Kullanıcı Sorgu</h2>
-            <p>Kullanıcı adını girerek profil bilgilerini, ülke/bölge bilgisini, dili, biyografiyi ve istatistikleri görüntüler.</p>
+            <h2>TikTok Sorgu</h2>
+            <p>Kullanıcı adını girerek profil, ülke/bölge, dil, biyografi ve istatistik kartını getirir.</p>
           </div>
           <div class="row-gap">
-            <input type="text" id="tiktokInput" placeholder="Örn: nexis_41 veya eyo_pasha15" />
-            <button id="tiktokSearchBtn" class="btn btn-primary">Veri Çek</button>
+            <input type="text" id="tiktokInput" placeholder="TikTok kullanıcı adı (@ olmadan)" />
+            <button id="tiktokSearchBtn" class="btn btn-primary">Sorgula</button>
           </div>
           <div id="tiktokResult" class="result-box"></div>
         </div>
 
-        <!-- 6. DİSCORD DAVET KONTROL -->
-        <div id="menu-snipe" class="panel-view glass-card">
+        <!-- 6. TEKİL E-POSTA SORGU -->
+        <div id="menu-email-lookup" class="panel-view xmas-card">
           <div class="panel-header">
-            <h2>Discord Davet Kodu Kontrol</h2>
-            <p>Belirtilen davet kodunun aktif olup olmadığını ve varsa sunucu bilgilerini gösterir.</p>
+            <h2>E-posta Sorgu</h2>
+            <p>E-posta kullanıcı adı, alan adı, sağlayıcı ve Gravatar izini analiz eder.</p>
           </div>
           <div class="row-gap">
-            <input type="text" id="inviteInput" placeholder="Davet kodu girin (Örn: turkistan)" />
+            <input type="text" id="emailLookupInput" placeholder="Örn: ornek@gmail.com" />
+            <button id="emailLookupBtn" class="btn btn-primary">Sorgula</button>
+          </div>
+          <div id="emailLookupResult" class="result-box"></div>
+        </div>
+
+        <!-- 7. KİŞİ ŞEHİR & HARİTA SORGU -->
+        <div id="menu-person-city" class="panel-view xmas-card">
+          <div class="panel-header">
+            <h2>Kişi Şehir & Harita Sorgu</h2>
+            <p>Şehir/bölge adı veya IP ile harita ve konum bilgilerini listeler.</p>
+          </div>
+          <div class="row-gap">
+            <input type="text" id="personCityInput" placeholder="Şehir adı veya IP (Örn: Istanbul veya 1.1.1.1)" />
+            <button id="personCityBtn" class="btn btn-primary">Konum Bul</button>
+          </div>
+          <div id="personCityResult" class="result-box"></div>
+        </div>
+
+        <!-- 8. KİŞİ SOSYAL İZ SORGU -->
+        <div id="menu-person-social" class="panel-view xmas-card">
+          <div class="panel-header">
+            <h2>Kişi Sosyal İz Sorgu</h2>
+            <p>Kişi kullanıcı adı/nick'i için GitHub, Reddit ve sosyal platform profillerini kontrol eder.</p>
+          </div>
+          <div class="row-gap">
+            <input type="text" id="personSocialInput" placeholder="Kişi kullanıcı adı girin" />
+            <button id="personSocialBtn" class="btn btn-primary">İz Tara</button>
+          </div>
+          <div id="personSocialResult" class="result-box"></div>
+        </div>
+
+        <!-- 9. DİSCORD DAVET KONTROL -->
+        <div id="menu-invite" class="panel-view xmas-card">
+          <div class="panel-header">
+            <h2>Discord Davet Kontrol</h2>
+            <p>Davet kodunun aktiflik, üye ve boost durumunu gösterir.</p>
+          </div>
+          <div class="row-gap">
+            <input type="text" id="inviteInput" placeholder="Davet kodu girin" />
             <button id="inviteSearchBtn" class="btn btn-primary">Kontrol Et</button>
           </div>
           <div id="inviteResult" class="result-box"></div>
         </div>
 
-        <!-- 7. GENEL WEBHOOK SPAM -->
-        <div id="menu-webhook-spam" class="panel-view glass-card">
+        <!-- 10. WEBHOOK SPAM -->
+        <div id="menu-webhook-spam" class="panel-view xmas-card">
           <div class="panel-header">
             <h2>Webhook Spam</h2>
-            <p>Hedef Discord Webhook URL'sine hangi mesajı kaç adet göndermek istediğinizi girin ve şık embed formatıyla gönderin.</p>
+            <p>Webhook URL, mesaj ve kaç adet gönderileceğini girip şık Noel embed mesajlarıyla gönderin.</p>
           </div>
           <div class="form-stack">
             <div class="input-group">
@@ -260,334 +272,181 @@
             <div class="grid-2">
               <div class="input-group">
                 <label for="spamWebhookMsg">Gönderilecek Mesaj</label>
-                <input type="text" id="spamWebhookMsg" placeholder="TÜRKİSTAN SYSTEMS yayında!" />
+                <input type="text" id="spamWebhookMsg" placeholder="Mesaj metni..." />
               </div>
               <div class="input-group">
-                <label for="spamWebhookCount">Kaç Tane Yazsın? (1 - 25)</label>
+                <label for="spamWebhookCount">Kaç Adet Yazsın? (1 - 25)</label>
                 <input type="number" id="spamWebhookCount" min="1" max="25" value="5" />
               </div>
             </div>
-            <button id="runWebhookSpamBtn" class="btn btn-primary">Webhook Spam Başlat</button>
+            <button id="runWebhookSpamBtn" class="btn btn-primary">Gönderimi Başlat</button>
           </div>
           <div id="webhookSpamResult" class="result-box"></div>
         </div>
 
-        <!-- 8. OSINT NOT & JSON YEDEK -->
-        <div id="menu-notes" class="panel-view glass-card">
-          <div class="panel-header">
-            <h2>OSINT Not Defteri & JSONBin Durumu</h2>
-            <p>Sorgu notlarını kaydedin veya güncel sistem verisini .json olarak dışa aktarın.</p>
-          </div>
-          <div class="form-stack">
-            <textarea id="osintNotepad" rows="5" placeholder="Araştırma notlarınızı buraya yazın..."></textarea>
-            <div class="row-gap">
-              <button id="saveNotesBtn" class="btn btn-primary">Notları Kaydet</button>
-              <button id="exportJsonBtn" class="btn btn-ghost">JSONBin Verisini .JSON İndir</button>
-            </div>
-          </div>
-          <div id="notesResult" class="result-box"></div>
-        </div>
-
-        <!-- GENEL KİŞİ SORGULARI (5 AYRI MENÜ) -->
-        <div id="menu-person-gh" class="panel-view glass-card">
-          <div class="panel-header">
-            <h2>1. Kişi Konum & IP/Ağ İz Sorgu</h2>
-            <p>IP veya konum/şehir bilgisi girerek bölge, koordinat, harita ve sağlayıcı detaylarını getirir.</p>
-          </div>
-          <div class="row-gap">
-            <input type="text" id="pGhInput" placeholder="IP adresi girin (Örn: 8.8.8.8)" />
-            <button id="pGhBtn" class="btn btn-primary">Konum & Ağ Sorgula</button>
-          </div>
-          <div id="pGhResult" class="result-box"></div>
-        </div>
-
-        <div id="menu-person-yt" class="panel-view glass-card">
-          <div class="panel-header">
-            <h2>2. Kişi E-posta & İz Sorgu</h2>
-            <p>E-posta adresinin kullanıcı adı, servis sağlayıcı ve açık Gravatar izini analiz eder.</p>
-          </div>
-          <div class="row-gap">
-            <input type="text" id="pYtInput" placeholder="Örn: kisi@gmail.com" />
-            <button id="pYtBtn" class="btn btn-primary">E-posta Analiz Et</button>
-          </div>
-          <div id="pYtResult" class="result-box"></div>
-        </div>
-
-        <div id="menu-person-rd" class="panel-view glass-card">
-          <div class="panel-header">
-            <h2>3. Kişi GitHub Profil Sorgu</h2>
-            <p>Kişinin GitHub kullanıcı adına göre açık profil, konum, biyografi ve repo bilgilerini getirir.</p>
-          </div>
-          <div class="row-gap">
-            <input type="text" id="pRdInput" placeholder="GitHub kullanıcı adı girin" />
-            <button id="pRdBtn" class="btn btn-primary">Profili Sorgula</button>
-          </div>
-          <div id="pRdResult" class="result-box"></div>
-        </div>
-
-        <div id="menu-person-mail" class="panel-view glass-card">
-          <div class="panel-header">
-            <h2>4. Kişi Reddit Hesap Sorgu</h2>
-            <p>Reddit kullanıcı adına göre açık hesap profilini ve karma/bağlantı bilgilerini kontrol eder.</p>
-          </div>
-          <div class="row-gap">
-            <input type="text" id="pMailInput" placeholder="Reddit kullanıcı adı girin" />
-            <button id="pMailBtn" class="btn btn-primary">Hesabı Kontrol Et</button>
-          </div>
-          <div id="pMailResult" class="result-box"></div>
-        </div>
-
-        <div id="menu-person-soc" class="panel-view glass-card">
-          <div class="panel-header">
-            <h2>5. Kişi Sosyal Bağlantı Sorgu</h2>
-            <p>Girilen kişi nick'i için açık sosyal platform profillerini listeler.</p>
-          </div>
-          <div class="row-gap">
-            <input type="text" id="pSocInput" placeholder="Kişi kullanıcı adı girin" />
-            <button id="pSocBtn" class="btn btn-primary">Profilleri Listele</button>
-          </div>
-          <div id="pSocResult" class="result-box"></div>
-        </div>
-
-        <!-- PREMİUM: İSTEDİĞİNİZ KODLAR -->
-        <div id="menu-code-gen" class="panel-view glass-card">
+        <!-- PREMİUM: İSTEDİĞİNİZ KODLAR (SADECE 2 ALAN + DİL DÖNÜŞTÜRME + AYRI .TXT) -->
+        <div id="menu-code-gen" class="panel-view xmas-card">
           <div class="panel-header">
             <h2>İstediğiniz Kodlar (En İyi 10 & Ayrı .TXT)</h2>
-            <p>Kod dilini, ne tür kod istediğini ve kodun ismini girin. En iyi 10 sonucu ne işe yaradıklarıyla listeleyelim ve her biri için ayrı <strong>.txt</strong> dosyası sunalım.</p>
+            <p>Sadece kodun olacağı dili ve ne kodu istediğini gir. En iyi 10 kodu istediğin dile çevirip ayrı <strong>.txt</strong> dosyaları olarak sunalım.</p>
           </div>
-          <div id="codeGenLock" class="lock-box hidden">
-            Bu özellik yalnızca <strong>Premium</strong> üyeler içindir.
-          </div>
+          <div id="codeGenLock" class="lock-box hidden">Bu özellik yalnızca <strong>Premium</strong> üyeler içindir.</div>
           <div id="codeGenForm" class="form-stack">
-            <div class="grid-3">
+            <div class="grid-2">
               <div class="input-group">
-                <label for="codeLang">Kod Hangi Dilden Olacak?</label>
-                <input type="text" id="codeLang" placeholder="Örn: python, javascript, html" />
+                <label for="codeTargetLang">Kodların Olacağı Dil</label>
+                <input type="text" id="codeTargetLang" placeholder="Örn: python, javascript, html" />
               </div>
               <div class="input-group">
-                <label for="codeType">Ne Tür Kod İstiyorsun?</label>
-                <input type="text" id="codeType" placeholder="Örn: discord bot, web scraper, api" />
-              </div>
-              <div class="input-group">
-                <label for="codeName">İstediğin Kodun İsmi</label>
-                <input type="text" id="codeName" placeholder="Örn: ticket_bot" />
+                <label for="codeWantDesc">Ne Kodu İstiyorsun?</label>
+                <input type="text" id="codeWantDesc" placeholder="Örn: discord bot, hesap makinesi, login sayfa" />
               </div>
             </div>
-            <button id="fetchTop10TxtBtn" class="btn btn-primary">
-              En İyi 10 Kodu Listele
-            </button>
+            <button id="fetchTop10TxtBtn" class="btn btn-primary">En İyi 10 Kodu Getir</button>
           </div>
           <div id="codeGenResult" class="result-box"></div>
         </div>
 
-        <!-- PREMİUM: ÖZEL SİTE AÇ, LİNK AL & KOD ÇALIŞTIR -->
-        <div id="menu-custom-site" class="panel-view glass-card">
+        <!-- PREMİUM: MOBİL / PC BOT YAPMAYI ÖĞRENME -->
+        <div id="menu-learn-bot" class="panel-view xmas-card">
           <div class="panel-header">
-            <h2>Özel Site Aç, Bağlantı Al & Kod Çalıştır</h2>
-            <p>Kendi sitenizi açın, açılabilir bağlantı alın, <code>index.html</code> / <code>content.json</code> / <code>script.js</code> dosyaları ekleyip çalıştırın.</p>
+            <h2>Mobil / PC Bot Yapmayı Öğrenme</h2>
+            <p>Android, iOS ve PC üzerinde yapay zekâ destekli Discord/otomasyon botu kurma rehberi.</p>
           </div>
-          <div id="customSiteLock" class="lock-box hidden">
-            Özel site oluşturma ve çalıştırma yalnızca <strong>Premium</strong> üyeler içindir.
+          <div id="learnBotLock" class="lock-box hidden">Bu rehber yalnızca <strong>Premium</strong> üyeler içindir.</div>
+          <div id="learnBotBody" class="guide-box">
+            <h3>📱 Mobil — Android (Pydroid 3)</h3>
+            <p>Android cihazlarda bot geliştirme genellikle <strong>Python</strong> diliyle yapılır. <strong>Pydroid 3</strong> uygulamasını indir; ardından Pydroid 3 içindeki <strong>Pip</strong> bölümünden <code>discord.py</code> ve <code>requests</code> kütüphanelerini kur. Yapay zekâya (Gemini veya Claude) botun komutlarının ne olmasını istediğini net biçimde anlatıp kodu al, Pydroid 3'e yapıştırıp çalıştır.</p>
+
+            <h3>📱 Mobil — iOS</h3>
+            <p>iOS'ta yerel Python kurulumu kısıtlı olduğundan <strong>Pythonista / Carnets / a-Shell</strong> gibi bir Python ortamı veya bulut tabanlı çalışma alanı kullan. Komutları yapay zekâya yazdırıp script içine aktararak botunu çalıştırabilirsin.</p>
+
+            <h3>💻 Bilgisayar (PC — Windows / macOS)</h3>
+            <p><strong>VS Code</strong> ve <strong>Python</strong> kur, proje klasörü açıp terminalde <code>pip install discord.py requests</code> komutunu çalıştır. Bot komutlarını yapay zekâya hazırlatıp <code>bot.py</code> dosyasına kaydet ve <code>python bot.py</code> ile başlat.</p>
           </div>
-          <div id="customSiteWorkspace" class="form-stack">
+        </div>
+
+        <!-- PREMİUM: MOBİL / PC SİTE YAPMAYI ÖĞRETME -->
+        <div id="menu-learn-site" class="panel-view xmas-card">
+          <div class="panel-header">
+            <h2>Mobil / PC Site Yapmayı Öğretme</h2>
+            <p>Yapay zekâ ile site kodlarını hazırlayıp GitHub ve GitHub Pages üzerinden yayınlama adımları.</p>
+          </div>
+          <div id="learnSiteLock" class="lock-box hidden">Bu rehber yalnızca <strong>Premium</strong> üyeler içindir.</div>
+          <div id="learnSiteBody" class="guide-box">
+            <p><strong>1. Adım — Tasarım & Kod:</strong> Yapay zekâya sitenin amacını, renklerini ve bölümlerini anlatarak <code>index.html</code>, <code>style.css</code> ve <code>app.js</code> dosyalarını üret.</p>
+            <p><strong>2. Adım — GitHub Repo:</strong> Mobilde tarayıcıdan veya PC'de GitHub üzerinden yeni bir <strong>Repository</strong> oluştur ve dosyaları (özellikle ana sayfa için <code>index.html</code>) yükle.</p>
+            <p><strong>3. Adım — Yayınlama (GitHub Pages):</strong> Repo ayarlarından <strong>Pages</strong> bölümüne gir, kaynak olarak ana dalı (<code>main</code>) seçip kaydet; birkaç dakika içinde sitenin canlı bağlantısı hazır olur.</p>
+          </div>
+        </div>
+
+        <!-- PREMİUM KİŞİ SORGULARI -->
+        <div id="menu-prem-geo" class="panel-view xmas-card">
+          <div class="panel-header">
+            <h2>Konum & Ağ Kişi Sorgu</h2>
+            <p>IP veya şehir/konum verisinden koordinat, harita, ASN ve sağlayıcı detaylarını getirir.</p>
+          </div>
+          <div id="premGeoLock" class="lock-box hidden">Bu sorgu yalnızca <strong>Premium</strong> üyeler içindir.</div>
+          <div id="premGeoBody" class="form-stack">
             <div class="row-gap">
-              <input type="text" id="newSiteName" placeholder="Yeni sitenin ismi (Örn: turkistan-mini)" />
-              <button id="createCustomSiteBtn" class="btn btn-primary">Site Aç</button>
+              <input type="text" id="pGeoInput" placeholder="IP veya şehir girin" />
+              <button id="pGeoBtn" class="btn btn-primary">Detaylı Konum Sorgula</button>
             </div>
-
-            <div class="grid-2">
-              <div class="sub-card">
-                <h3>Açılan Siteler & Bağlantılar</h3>
-                <div id="mySitesList" class="list-stack"></div>
-              </div>
-
-              <div class="sub-card">
-                <h3>Dosya / Kod Ekle, Güncelle & Çalıştır</h3>
-                <div class="input-group">
-                  <label for="activeSiteSelect">Seçili Site</label>
-                  <select id="activeSiteSelect"></select>
-                </div>
-                <div class="row-gap">
-                  <div class="input-group">
-                    <label for="siteFileName">Dosya Adı</label>
-                    <input type="text" id="siteFileName" placeholder="Örn: index.html, content.json, app.js" />
-                  </div>
-                  <div class="input-group">
-                    <label for="presetTemplateSelect">Hazır Şablon</label>
-                    <select id="presetTemplateSelect">
-                      <option value="">Şablon seç...</option>
-                      <option value="html">HTML + JS Sayfa</option>
-                      <option value="json">content.json Şablonu</option>
-                    </select>
-                  </div>
-                </div>
-                <div class="input-group">
-                  <label for="siteFileCode">Kod / JSON İçeriği</label>
-                  <textarea id="siteFileCode" rows="8" placeholder="Dosya kodunu veya JSON içeriğini buraya yazın..."></textarea>
-                </div>
-                <div class="row-gap">
-                  <button id="saveSiteFileBtn" class="btn btn-primary">Kaydet & Güncelle</button>
-                  <button id="runSiteBtn" class="btn btn-ghost">Siteyi Çalıştır</button>
-                  <button id="openStandaloneSiteBtn" class="btn btn-ghost">Tam Sayfa Aç</button>
-                </div>
-              </div>
-            </div>
-
-            <div id="siteRunnerBox" class="runner-box hidden">
-              <div class="runner-header">
-                <strong>Canlı Çalıştırma Ekranı</strong>
-                <span id="siteRunnerLinkBadge"></span>
-              </div>
-              <iframe id="siteRunnerFrame" sandbox="allow-scripts allow-modals"></iframe>
-            </div>
+            <div id="pGeoResult" class="result-box"></div>
           </div>
         </div>
 
-        <!-- PREMİUM 5 KİŞİ SORGUSU -->
-        <div id="menu-prem-p1" class="panel-view glass-card">
+        <div id="menu-prem-nick" class="panel-view xmas-card">
           <div class="panel-header">
-            <h2>P1. Kişi E-posta & Konum İz Sorgu</h2>
-            <p>E-posta adresi ve isteğe bağlı konum/şehir notu üzerinden detaylı iz raporu çıkarır.</p>
+            <h2>Kişi Nick & Varyasyon Sorgu</h2>
+            <p>İsim veya kullanıcı adından türetilen varyasyonları açık profillerle eşleştirir.</p>
           </div>
-          <div id="premP1Lock" class="lock-box hidden">Bu sorgu yalnızca <strong>Premium</strong> üyeler içindir.</div>
-          <div id="premP1Body" class="form-stack">
-            <div class="grid-2">
-              <input type="text" id="pp1Input" placeholder="E-posta adresi (Örn: ornek@mail.com)" />
-              <input type="text" id="pp1LocInput" placeholder="Bilinen şehir / konum (opsiyonel)" />
-            </div>
-            <button id="pp1Btn" class="btn btn-primary">E-posta & Konum İz Çıkar</button>
-            <div id="pp1Result" class="result-box"></div>
-          </div>
-        </div>
-
-        <div id="menu-prem-p2" class="panel-view glass-card">
-          <div class="panel-header">
-            <h2>P2. Kişi IP & Şehir Harita Sorgu</h2>
-            <p>IP adresinin şehir, bölge, koordinat, ISP/ASN ve harita bağlantısını getirir.</p>
-          </div>
-          <div id="premP2Lock" class="lock-box hidden">Bu sorgu yalnızca <strong>Premium</strong> üyeler içindir.</div>
-          <div id="premP2Body" class="form-stack">
+          <div id="premNickLock" class="lock-box hidden">Bu sorgu yalnızca <strong>Premium</strong> üyeler içindir.</div>
+          <div id="premNickBody" class="form-stack">
             <div class="row-gap">
-              <input type="text" id="pp2Input" placeholder="IP adresi girin" />
-              <button id="pp2Btn" class="btn btn-primary">IP & Konum Çek</button>
+              <input type="text" id="pNickInput" placeholder="İsim veya nick girin" />
+              <button id="pNickBtn" class="btn btn-primary">Varyasyon Tara</button>
             </div>
-            <div id="pp2Result" class="result-box"></div>
+            <div id="pNickResult" class="result-box"></div>
           </div>
         </div>
 
-        <div id="menu-prem-p3" class="panel-view glass-card">
+        <!-- ADMİN 1: ID KAYIT & BAĞLANTI EKLE -->
+        <div id="menu-admin-ids" class="panel-view xmas-card">
           <div class="panel-header">
-            <h2>P3. Kişi ID Kayıt Detay Sorgu</h2>
-            <p>ID için veritabanındaki kayıtlı kullanıcı adı, e-posta, konum ve not detaylarını gösterir.</p>
+            <h2>Admin: ID Kayıt, Nitro, E-posta & Bağlantı Ekle</h2>
+            <p>ID sorguda gösterilecek Nitro durumu, e-posta, konum/şehir, bağlantılar ve notları kaydeder.</p>
           </div>
-          <div id="premP3Lock" class="lock-box hidden">Bu sorgu yalnızca <strong>Premium</strong> üyeler içindir.</div>
-          <div id="premP3Body" class="form-stack">
-            <div class="row-gap">
-              <input type="text" id="pp3Input" placeholder="ID girin" />
-              <button id="pp3Btn" class="btn btn-primary">Kayıtlı Detay Sorgula</button>
-            </div>
-            <div id="pp3Result" class="result-box"></div>
-          </div>
-        </div>
-
-        <div id="menu-prem-p4" class="panel-view glass-card">
-          <div class="panel-header">
-            <h2>P4. TikTok Kayıt Sorgu</h2>
-            <p>JSONBin kayıtlı TikTok profil verilerini ve ülke/bölge/istatistik detaylarını getirir.</p>
-          </div>
-          <div id="premP4Lock" class="lock-box hidden">Bu sorgu yalnızca <strong>Premium</strong> üyeler içindir.</div>
-          <div id="premP4Body" class="form-stack">
-            <div class="row-gap">
-              <input type="text" id="pp4Input" placeholder="TikTok kullanıcı adı" />
-              <button id="pp4Btn" class="btn btn-primary">Kayıtlı Detay Çek</button>
-            </div>
-            <div id="pp4Result" class="result-box"></div>
-          </div>
-        </div>
-
-        <div id="menu-prem-p5" class="panel-view glass-card">
-          <div class="panel-header">
-            <h2>P5. Nick Varyasyon Kişi Sorgu</h2>
-            <p>Girilen isimden türetilen kullanıcı adı varyasyonlarını oluşturur ve açık profillerle eşleştirir.</p>
-          </div>
-          <div id="premP5Lock" class="lock-box hidden">Bu sorgu yalnızca <strong>Premium</strong> üyeler içindir.</div>
-          <div id="premP5Body" class="form-stack">
-            <div class="row-gap">
-              <input type="text" id="pp5Input" placeholder="Temel isim veya nick (Örn: eyo)" />
-              <button id="pp5Btn" class="btn btn-primary">Varyasyon Üret & Tara</button>
-            </div>
-            <div id="pp5Result" class="result-box"></div>
-          </div>
-        </div>
-
-        <!-- ADMİN 1: ID KAYIT EKLE -->
-        <div id="menu-admin-ids" class="panel-view glass-card">
-          <div class="panel-header">
-            <h2>Admin: ID Kayıt Ekle</h2>
-            <p>ID sorgulandığında görüntülenecek kullanıcı adı, e-posta, konum ve not bilgilerini veritabanına ekler.</p>
-          </div>
-          <div id="adminIdLock" class="lock-box hidden">Bu bölüm yalnızca <strong>Admin</strong> yetkisine açıktır.</div>
+          <div id="adminIdLock" class="lock-box hidden">Yalnızca <strong>Admin</strong> yetkisine açıktır.</div>
           <div id="adminIdForm" class="form-stack">
             <div class="grid-2">
               <div class="input-group">
-                <label for="adminTargetId">Hedef ID</label>
+                <label for="adminTargetId">Discord ID</label>
                 <input type="text" id="adminTargetId" placeholder="Örn: 987654321098765432" />
               </div>
               <div class="input-group">
-                <label for="adminTargetEmail">E-posta Adresi</label>
-                <input type="email" id="adminTargetEmail" placeholder="Örn: ornek@mail.com" />
+                <label for="adminTargetNitro">Nitro Durumu</label>
+                <input type="text" id="adminTargetNitro" placeholder="Örn: Var / Boost / Yok" />
               </div>
               <div class="input-group">
-                <label for="adminTargetUsername">Kullanıcı Adı</label>
-                <input type="text" id="adminTargetUsername" placeholder="Örn: hedef_kullanici" />
+                <label for="adminTargetEmail">E-posta</label>
+                <input type="text" id="adminTargetEmail" placeholder="Örn: kisi@mail.com" />
               </div>
               <div class="input-group">
-                <label for="adminTargetExtra">Konum & Ek Bilgiler / Notlar</label>
-                <input type="text" id="adminTargetExtra" placeholder="Örn: Türkiye / Not..." />
+                <label for="adminTargetLocation">Konum / Ülke / Şehir</label>
+                <input type="text" id="adminTargetLocation" placeholder="Örn: Türkiye / İstanbul" />
               </div>
             </div>
-            <button id="saveDiscordIdBtn" class="btn btn-primary">ID Bilgisini Kaydet</button>
+            <div class="input-group">
+              <label for="adminTargetConnections">Bağlı Hesaplar (Spotify, Steam, Riot vb.)</label>
+              <input type="text" id="adminTargetConnections" placeholder="Örn: Spotify: @x, Steam: @y" />
+            </div>
+            <div class="input-group">
+              <label for="adminTargetNotes">Diğer Bilgiler / Notlar</label>
+              <input type="text" id="adminTargetNotes" placeholder="Ek bilgi..." />
+            </div>
+            <button id="saveDiscordIdBtn" class="btn btn-primary">ID Kaydını Güncelle</button>
           </div>
           <div id="adminIdResult" class="result-box"></div>
         </div>
 
-        <!-- ADMİN 2: TİKTOK VERİ EKLE -->
-        <div id="menu-admin-tiktok" class="panel-view glass-card">
+        <!-- ADMİN 2: TİKTOK KAYIT EKLE -->
+        <div id="menu-admin-tiktok" class="panel-view xmas-card">
           <div class="panel-header">
-            <h2>Admin: TikTok Profil Verisi Ekle / Güncelle</h2>
-            <p>TikTok sorgularında ülke/bölge, dil, biyografi ve istatistiklerin net görünmesi için kayıt ekleyin.</p>
+            <h2>Admin: TikTok Profil Verisi Ekle</h2>
+            <p>TikTok sorgularında görünecek ülke/bölge, dil, biyografi ve istatistikleri kaydeder.</p>
           </div>
-          <div id="adminTiktokLock" class="lock-box hidden">Bu bölüm yalnızca <strong>Admin</strong> yetkisine açıktır.</div>
+          <div id="adminTiktokLock" class="lock-box hidden">Yalnızca <strong>Admin</strong> yetkisine açıktır.</div>
           <div id="adminTiktokForm" class="form-stack">
             <div class="grid-3">
               <div class="input-group">
                 <label for="admTtUser">Kullanıcı Adı (@ olmadan)</label>
-                <input type="text" id="admTtUser" placeholder="Örn: nexis_41" />
+                <input type="text" id="admTtUser" placeholder="nexis_41" />
               </div>
               <div class="input-group">
                 <label for="admTtNick">Görünen İsim</label>
-                <input type="text" id="admTtNick" placeholder="Örn: belki birdaha dönmez" />
+                <input type="text" id="admTtNick" placeholder="Görünen isim" />
               </div>
               <div class="input-group">
                 <label for="admTtCountry">Ülke / Bölge</label>
-                <input type="text" id="admTtCountry" placeholder="Örn: Türkiye (TR)" />
+                <input type="text" id="admTtCountry" placeholder="Türkiye (TR)" />
               </div>
               <div class="input-group">
                 <label for="admTtLang">Dil</label>
-                <input type="text" id="admTtLang" placeholder="Örn: Turkish" />
+                <input type="text" id="admTtLang" placeholder="Turkish" />
               </div>
               <div class="input-group">
                 <label for="admTtFollowers">Followers</label>
-                <input type="text" id="admTtFollowers" placeholder="Örn: 1.250" />
+                <input type="text" id="admTtFollowers" placeholder="1.250" />
               </div>
               <div class="input-group">
                 <label for="admTtFollowing">Following</label>
-                <input type="text" id="admTtFollowing" placeholder="Örn: 48" />
+                <input type="text" id="admTtFollowing" placeholder="48" />
               </div>
             </div>
             <div class="input-group">
               <label for="admTtBio">Biyografi</label>
-              <input type="text" id="admTtBio" placeholder="Profil biyografisi..." />
+              <input type="text" id="admTtBio" placeholder="Biyografi..." />
             </div>
             <button id="saveTiktokCacheBtn" class="btn btn-primary">TikTok Verisini Kaydet</button>
           </div>
@@ -595,16 +454,16 @@
         </div>
 
         <!-- ADMİN 3: ÜYE YETKİ & BAN -->
-        <div id="menu-admin-users" class="panel-view glass-card">
+        <div id="menu-admin-users" class="panel-view xmas-card">
           <div class="panel-header">
-            <h2>Admin: Üye Premium, Admin & Ban Yönetimi</h2>
-            <p>Kayıtlı site kullanıcılarına premium/admin verin veya banlayın.</p>
+            <h2>Admin: Üye Yetki & Ban</h2>
+            <p>Kayıtlı kullanıcılara premium/admin verin veya banlayın.</p>
           </div>
-          <div id="adminUsersLock" class="lock-box hidden">Bu bölüm yalnızca <strong>Admin</strong> yetkisine açıktır.</div>
+          <div id="adminUsersLock" class="lock-box hidden">Yalnızca <strong>Admin</strong> yetkisine açıktır.</div>
           <div id="adminUsersForm" class="form-stack">
             <div class="grid-3">
               <div class="input-group">
-                <label for="admUserTarget">Site Kullanıcı Adı</label>
+                <label for="admUserTarget">Kullanıcı Adı</label>
                 <input type="text" id="admUserTarget" placeholder="Kullanıcı adı" />
               </div>
               <div class="input-group">
@@ -624,46 +483,20 @@
             </div>
             <div class="grid-2">
               <div class="input-group">
-                <label for="admUserBan">Ban Durumu</label>
+                <label for="admUserBan">Ban</label>
                 <select id="admUserBan">
-                  <option value="false">Banlı Değil</option>
-                  <option value="true">Banlı</option>
+                  <option value="false">Hayır</option>
+                  <option value="true">Evet</option>
                 </select>
               </div>
               <div class="input-group">
                 <label for="admUserBanReason">Ban Sebebi</label>
-                <input type="text" id="admUserBanReason" placeholder="Sebep girin..." />
+                <input type="text" id="admUserBanReason" placeholder="Sebep..." />
               </div>
             </div>
-            <button id="saveUserManageBtn" class="btn btn-primary">Kullanıcı Durumunu Güncelle</button>
+            <button id="saveUserManageBtn" class="btn btn-primary">Kaydet</button>
           </div>
           <div id="adminUsersResult" class="result-box"></div>
-        </div>
-
-        <!-- ADMİN 4: ÖZEL SİTE KAPAT / SİL -->
-        <div id="menu-admin-sites" class="panel-view glass-card">
-          <div class="panel-header">
-            <h2>Admin: Özel Siteleri Kapat / Sil</h2>
-            <p>Site adı veya bağlantısı girerek özel siteleri sebep belirterek kapatabilir veya silebilirsiniz.</p>
-          </div>
-          <div id="adminSiteLock" class="lock-box hidden">Bu bölüm yalnızca <strong>Admin</strong> yetkisine açıktır.</div>
-          <div id="adminSiteForm" class="form-stack">
-            <div class="grid-2">
-              <div class="input-group">
-                <label for="adminSiteQuery">Site İsmi veya Bağlantısı</label>
-                <input type="text" id="adminSiteQuery" placeholder="Site adı, slug veya ?site=... bağlantısı" />
-              </div>
-              <div class="input-group">
-                <label for="adminSiteReason">Kapatma / Silme Sebebi</label>
-                <input type="text" id="adminSiteReason" placeholder="Örn: Kural ihlali" />
-              </div>
-            </div>
-            <div class="row-gap">
-              <button id="closeCustomSiteBtn" class="btn btn-ghost">Siteyi Kapat</button>
-              <button id="deleteCustomSiteBtn" class="btn btn-danger">Siteyi Kalıcı Sil</button>
-            </div>
-          </div>
-          <div id="adminSiteResult" class="result-box"></div>
         </div>
       </section>
     </main>
