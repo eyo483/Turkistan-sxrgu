@@ -2,27 +2,36 @@ const JSONBIN_BIN_ID = "6b1b19b19ae09061bba645d0";
 const JSONBIN_MASTER_KEY = "$2a$10$p1Dx7KeL0zU1p1l6/rSL3.phSMiou0HIeGZp5FMlpg92UMRPHthou";
 const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
 
-const AUTH_WEBHOOK_URL = "https://discord.com/api/webhooks/1580327015871938681/wfhRf94-6lI5yjWgcFS9GGEY8Op-jb0mDoOrWIouZQHhpUrc8pmwMGQ74-eQl3YK9DZA";
-const LOG_WEBHOOK_URL = "https://discord.com/api/webhooks/1580699773487284317/VrgKAGiuQToziIWWLR0girn9PFQ95WrLpO_PenTyr1xtoGT6zXKqVsAnlVa0CehEqbgD";
+const AUTH_WEBHOOK_URL = "https://discord.com/api/webhooks/1582825308392919170/kU-N-IFhG-7NSYdfe3YE4Fv2iaq0yFxCqkN-E3jmca2P06o9T_MkVn-cixt2kUEH9Ip6";
+const LOG_WEBHOOK_URL = "https://discord.com/api/webhooks/1582825818931994774/_I5x7ccQbREXEB9L7uSrxY7u1JC-Zf6hSI9rslJO_rkWpLc1NfbaFE0ssX4giH_zLmmI";
 
 let binState = null;
 let authMode = "login";
 let pendingAuth = null;
 let currentUser = null;
+let clientIpCache = "Bilinmiyor";
 let lastTop10Items = [];
 
 function defaultBinData() {
   return {
     site: {
       name: "TÜRKİSTAN SYSTEMS",
-      support_discord: "https://discord.gg/AZBmBjEcwn",
-      announcement: "TÜRKİSTAN SYSTEMS aktif! Tüm menüler hazır."
+      support_discord: "https://discord.gg/vM8wRuW8DS",
+      announcement: "🎄 TÜRKİSTAN SYSTEMS Noel Sürümü Aktif!"
     },
     users: {},
     discord_ids: {},
-    tiktok_cache: {},
-    custom_sites: {}
+    tiktok_cache: {}
   };
+}
+
+async function getClientIp() {
+  try {
+    const r = await fetch("https://api.ipify.org?format=json");
+    const j = await r.json();
+    if (j.ip) clientIpCache = j.ip;
+  } catch (_) {}
+  return clientIpCache;
 }
 
 async function hashText(text) {
@@ -43,17 +52,14 @@ function normalizeBinPayload(raw) {
     site: { ...defaultBinData().site, ...(safe.site || {}) },
     users: safe.users || {},
     discord_ids: safe.discord_ids || {},
-    tiktok_cache: safe.tiktok_cache || {},
-    custom_sites: safe.custom_sites || {}
+    tiktok_cache: safe.tiktok_cache || {}
   };
 }
 
 async function fetchBinData() {
   const res = await fetch(`${JSONBIN_URL}/latest?meta=false`, {
     method: "GET",
-    headers: {
-      "X-Master-Key": JSONBIN_MASTER_KEY
-    }
+    headers: { "X-Master-Key": JSONBIN_MASTER_KEY }
   });
   if (!res.ok) throw new Error("JSONBin okuma hatası: " + res.status);
   const data = await res.json();
@@ -76,7 +82,7 @@ async function saveBinData() {
   return true;
 }
 
-async function sendWebhook(url, title, description, color = 3447003) {
+async function sendWebhook(url, title, description, color = 15158332) {
   try {
     await fetch(url, {
       method: "POST",
@@ -95,13 +101,16 @@ async function sendWebhook(url, title, description, color = 3447003) {
   } catch (_) {}
 }
 
-async function logAction(actionText) {
-  const actor = currentUser ? `${currentUser.username} (${currentUser.role})` : "Misafir";
+// KAYIT WEBHOOK: SADECE KİM, NE ZAMAN GİRDİ/ÇIKTI VE IP ADRESİ
+async function logSessionEvent(eventType) {
+  const actor = currentUser ? currentUser.username : "Misafir";
+  const ip = await getClientIp();
+  const nowStr = new Date().toLocaleString("tr-TR");
   await sendWebhook(
     LOG_WEBHOOK_URL,
-    "TÜRKİSTAN SYSTEMS | İşlem Kaydı",
-    `**Kullanıcı:** ${actor}\n**Detay:** ${actionText}`,
-    1752220
+    "🎄 Giriş / Çıkış Kaydı",
+    `**Kullanıcı:** \`${actor}\`\n**İşlem:** ${eventType}\n**Zaman:** ${nowStr}\n**IP Adresi:** \`${ip}\``,
+    3066993
   );
 }
 
@@ -109,10 +118,8 @@ function applySiteSettings() {
   if (!binState) return;
   const annEl = document.getElementById("announcementBar");
   const supportTop = document.getElementById("supportLinkTop");
-  if (annEl) annEl.textContent = binState.site.announcement || "TÜRKİSTAN SYSTEMS";
-  if (supportTop && binState.site.support_discord) {
-    supportTop.href = binState.site.support_discord;
-  }
+  if (annEl) annEl.textContent = binState.site.announcement || "🎄 TÜRKİSTAN SYSTEMS";
+  if (supportTop) supportTop.href = "https://discord.gg/vM8wRuW8DS";
 }
 
 function checkBanStatus(username) {
@@ -166,14 +173,14 @@ function syncSessionUI() {
 
   document.getElementById("codeGenLock").classList.toggle("hidden", isPremium);
   document.getElementById("codeGenForm").classList.toggle("hidden", !isPremium);
-
-  document.getElementById("customSiteLock").classList.toggle("hidden", isPremium);
-  document.getElementById("customSiteWorkspace").classList.toggle("hidden", !isPremium);
-
-  [1, 2, 3, 4, 5].forEach((num) => {
-    document.getElementById(`premP${num}Lock`).classList.toggle("hidden", isPremium);
-    document.getElementById(`premP${num}Body`).classList.toggle("hidden", !isPremium);
-  });
+  document.getElementById("learnBotLock").classList.toggle("hidden", isPremium);
+  document.getElementById("learnBotBody").classList.toggle("hidden", !isPremium);
+  document.getElementById("learnSiteLock").classList.toggle("hidden", isPremium);
+  document.getElementById("learnSiteBody").classList.toggle("hidden", !isPremium);
+  document.getElementById("premGeoLock").classList.toggle("hidden", isPremium);
+  document.getElementById("premGeoBody").classList.toggle("hidden", !isPremium);
+  document.getElementById("premNickLock").classList.toggle("hidden", isPremium);
+  document.getElementById("premNickBody").classList.toggle("hidden", !isPremium);
 
   adminNavGroup.classList.toggle("hidden", !isAdmin);
   document.getElementById("adminIdLock").classList.toggle("hidden", isAdmin);
@@ -182,12 +189,41 @@ function syncSessionUI() {
   document.getElementById("adminTiktokForm").classList.toggle("hidden", !isAdmin);
   document.getElementById("adminUsersLock").classList.toggle("hidden", isAdmin);
   document.getElementById("adminUsersForm").classList.toggle("hidden", !isAdmin);
-  document.getElementById("adminSiteLock").classList.toggle("hidden", isAdmin);
-  document.getElementById("adminSiteForm").classList.toggle("hidden", !isAdmin);
-
-  if (isPremium) renderCustomSites();
 }
 
+function selectMenu(targetMenu) {
+  document.querySelectorAll(".nav-item").forEach((b) => {
+    b.classList.toggle("active", b.dataset.menu === targetMenu);
+  });
+  document.querySelectorAll(".panel-view").forEach((view) => {
+    view.classList.toggle("active", view.id === `menu-${targetMenu}`);
+  });
+  document.getElementById("topDropdownMenu")?.classList.add("hidden");
+}
+
+// SAĞ ÜST 3 ÇİZGİ MENÜ
+document.getElementById("menuToggleBtn").addEventListener("click", () => {
+  const drop = document.getElementById("topDropdownMenu");
+  const items = Array.from(document.querySelectorAll(".nav-item")).filter(
+    (btn) => !btn.closest("#adminNavGroup")?.classList.contains("hidden")
+  );
+  drop.innerHTML = items
+    .map(
+      (btn) =>
+        `<button type="button" class="dropdown-item-btn" data-jump="${btn.dataset.menu}">${btn.textContent.trim()}</button>`
+    )
+    .join("");
+  drop.querySelectorAll(".dropdown-item-btn").forEach((b) => {
+    b.addEventListener("click", () => selectMenu(b.dataset.jump));
+  });
+  drop.classList.toggle("hidden");
+});
+
+document.querySelectorAll(".nav-item").forEach((btn) => {
+  btn.addEventListener("click", () => selectMenu(btn.dataset.menu));
+});
+
+// GİRİŞ / KAYIT
 function setAuthMode(mode) {
   authMode = mode;
   document.getElementById("tabLogin").classList.toggle("active", mode === "login");
@@ -221,11 +257,9 @@ document.getElementById("authCredentialsForm").addEventListener("submit", async 
         msgEl.textContent = "Kullanıcı adı veya şifre hatalı.";
         return;
       }
-    } else {
-      if (existing) {
-        msgEl.textContent = "Bu kullanıcı adı zaten kayıtlı.";
-        return;
-      }
+    } else if (existing) {
+      msgEl.textContent = "Bu kullanıcı adı zaten kayıtlı.";
+      return;
     }
 
     const code = String(Math.floor(100000 + Math.random() * 900000));
@@ -235,13 +269,13 @@ document.getElementById("authCredentialsForm").addEventListener("submit", async 
       AUTH_WEBHOOK_URL,
       `${username} nun doğrulama kodu`,
       `**İşlem:** ${authMode === "login" ? "Giriş" : "Kayıt"}\n**Kullanıcı:** \`${username}\`\n**Doğrulama Kodu:** \`${code}\``,
-      3066993
+      15158332
     );
 
     document.getElementById("pendingUserLabel").textContent = `${username} nun doğrulama kodu`;
     document.getElementById("authCredentialsForm").classList.add("hidden");
     document.getElementById("authVerifyForm").classList.remove("hidden");
-    msgEl.textContent = "Kod gönderildi, Discord webhook kanalını kontrol et.";
+    msgEl.textContent = "Kod gönderildi.";
   } catch (err) {
     msgEl.textContent = "Hata: " + err.message;
   }
@@ -272,8 +306,7 @@ document.getElementById("authVerifyForm").addEventListener("submit", async (e) =
         role: "member",
         premium: false,
         banned: false,
-        ban_reason: "",
-        created_at: new Date().toISOString()
+        ban_reason: ""
       };
       await saveBinData();
     }
@@ -291,368 +324,263 @@ document.getElementById("authVerifyForm").addEventListener("submit", async (e) =
     document.getElementById("authCredentialsForm").classList.remove("hidden");
     document.getElementById("verifyCodeInput").value = "";
     syncSessionUI();
-    await logAction(`Panele giriş yaptı (${authData.mode}).`);
+    await logSessionEvent(`Girdi (${authData.mode})`);
   } catch (err) {
-    msgEl.textContent = "Doğrulama sırasında hata: " + err.message;
+    msgEl.textContent = "Hata: " + err.message;
   }
 });
 
 document.getElementById("logoutBtn").addEventListener("click", async () => {
-  await logAction("Çıkış yaptı.");
+  await logSessionEvent("Çıktı");
   currentUser = null;
   localStorage.removeItem("turkistan_session_user");
   syncSessionUI();
 });
 
-// MENÜ GEÇİŞLERİ
-document.querySelectorAll(".nav-item").forEach((btn) => {
-  btn.addEventListener("click", async () => {
-    const targetMenu = btn.dataset.menu;
-    document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
-
-    document.querySelectorAll(".panel-view").forEach((view) => view.classList.remove("active"));
-    const activePanel = document.getElementById(`menu-${targetMenu}`);
-    if (activePanel) activePanel.classList.add("active");
-
-    if (targetMenu === "custom-site") renderCustomSites();
-    if (targetMenu === "notes") {
-      document.getElementById("osintNotepad").value = localStorage.getItem("turkistan_osint_notes") || "";
-    }
-    await logAction(`Menü açıldı: ${targetMenu}`);
-  });
-});
-
-// 1. IP & KONUM SORGU
+// 1. IP & KONUM
 async function runIpLookup(customIp = "") {
   const resBox = document.getElementById("ipResult");
-  resBox.innerHTML = "IP ve konum bilgileri sorgulanıyor...";
+  resBox.innerHTML = "Sorgulanıyor...";
   try {
     let targetIp = customIp.trim();
     if (!targetIp) {
-      const ipRes = await fetch("https://api.ipify.org?format=json");
-      const ipJson = await ipRes.json();
-      targetIp = ipJson.ip;
+      targetIp = await getClientIp();
     }
     const r = await fetch(`https://ipwho.is/${encodeURIComponent(targetIp)}`);
     const d = await r.json();
     if (!d.success) {
-      resBox.innerHTML = `IP bulunamadı veya geçersiz: ${targetIp}`;
+      resBox.innerHTML = `IP bulunamadı: ${targetIp}`;
       return;
     }
     resBox.innerHTML = `
-      <strong>IP:</strong> ${d.ip} (${d.type || "-"})<br>
-      <strong>Konum (Ülke / Bölge / Şehir):</strong> ${d.country || "-"} (${d.country_code || "-"}) / ${d.region || "-"} / ${d.city || "-"}<br>
-      <strong>Koordinat:</strong> ${d.latitude}, ${d.longitude} — <a href="https://www.google.com/maps/@${d.latitude},${d.longitude},10z" target="_blank" style="color:#00a8ff;">Haritada Aç</a><br>
-      <strong>ISP / ORG / ASN:</strong> ${d.connection?.isp || "-"} / ${d.connection?.org || "-"} / ${d.connection?.asn || "-"}<br>
-      <strong>Saat Dilimi:</strong> ${d.timezone?.id || "-"} (${d.timezone?.utc || "-"})
+      <strong>IP:</strong> ${d.ip}<br>
+      <strong>Konum:</strong> ${d.country || "-"} / ${d.region || "-"} / ${d.city || "-"}<br>
+      <strong>Koordinat:</strong> ${d.latitude}, ${d.longitude} — <a href="https://www.google.com/maps/@${d.latitude},${d.longitude},11z" target="_blank" style="color:#ffd166;">Haritada Aç</a><br>
+      <strong>Sağlayıcı / ASN:</strong> ${d.connection?.isp || "-"} / ${d.connection?.asn || "-"}
     `;
-    await logAction(`IP & Konum sorgulandı: ${targetIp}`);
   } catch (err) {
-    resBox.innerHTML = `IP sorgu hatası: ${err.message}`;
+    resBox.innerHTML = "Hata: " + err.message;
   }
 }
-
-document.getElementById("ipSearchBtn").addEventListener("click", () => {
-  runIpLookup(document.getElementById("ipInput").value);
-});
+document.getElementById("ipSearchBtn").addEventListener("click", () => runIpLookup(document.getElementById("ipInput").value));
 document.getElementById("myIpBtn").addEventListener("click", () => {
   document.getElementById("ipInput").value = "";
   runIpLookup("");
 });
 
-// 2. TELEFON & BÖLGE ANALİZ
-document.getElementById("phoneSearchBtn").addEventListener("click", async () => {
-  const raw = document.getElementById("phoneInput").value.trim();
-  const resBox = document.getElementById("phoneResult");
-  const cleaned = raw.replace(/[^\d+]/g, "");
-  if (!cleaned || cleaned.length < 7) {
-    resBox.innerHTML = "Lütfen başında ülke kodu olan geçerli bir telefon numarası girin (Örn: +905551234567).";
+// 2. TELEFON & BÖLGE
+document.getElementById("phoneSearchBtn").addEventListener("click", () => {
+  const raw = document.getElementById("phoneInput").value.trim().replace(/[^\d+]/g, "");
+  const box = document.getElementById("phoneResult");
+  if (!raw || raw.length < 7) {
+    box.innerHTML = "Geçerli bir numara girin.";
     return;
   }
-
-  const dialMap = {
-    "90": { country: "Türkiye", iso: "TR", tz: "Europe/Istanbul" },
-    "62": { country: "Endonezya", iso: "ID", tz: "Asia/Jakarta" },
-    "1": { country: "ABD / Kanada", iso: "US/CA", tz: "America/New_York" },
-    "49": { country: "Almanya", iso: "DE", tz: "Europe/Berlin" },
-    "44": { country: "Birleşik Krallık", iso: "GB", tz: "Europe/London" },
-    "31": { country: "Hollanda", iso: "NL", tz: "Europe/Amsterdam" }
+  const map = {
+    "90": "Türkiye (Europe/Istanbul)",
+    "62": "Endonezya (Asia/Jakarta)",
+    "1": "ABD / Kanada (America/New_York)",
+    "49": "Almanya (Europe/Berlin)",
+    "44": "Birleşik Krallık (Europe/London)"
   };
-
-  const digitsOnly = cleaned.replace(/^\+/, "");
-  const matchedPrefix = Object.keys(dialMap)
-    .sort((a, b) => b.length - a.length)
-    .find((p) => digitsOnly.startsWith(p));
-
-  const info = matchedPrefix ? dialMap[matchedPrefix] : { country: "Bilinmeyen / Genel", iso: "-", tz: "-" };
-  resBox.innerHTML = `
-    <strong>Girilen Numara:</strong> ${cleaned}<br>
-    <strong>E.164 Formatı:</strong> +${digitsOnly}<br>
-    <strong>Ülke Kodu:</strong> ${matchedPrefix ? "+" + matchedPrefix : "Tespit edilemedi"}<br>
-    <strong>Ülke / Bölge:</strong> ${info.country} (${info.iso})<br>
-    <strong>Saat Dilimi:</strong> ${info.tz}
-  `;
-  await logAction(`Telefon numarası analiz edildi: ${cleaned}`);
+  const digits = raw.replace(/^\+/, "");
+  const code = Object.keys(map).sort((a, b) => b.length - a.length).find((p) => digits.startsWith(p));
+  box.innerHTML = `<strong>Numara:</strong> +${digits}<br><strong>Ülke / Saat:</strong> ${code ? map[code] : "Bilinmiyor"}`;
 });
 
-// 3. VİDEO, BAŞLIK & # ETİKET TARAMA
+// 3. VİDEO & #ETİKET TARAMA
 document.getElementById("usernameSearchBtn").addEventListener("click", async () => {
   const raw = document.getElementById("usernameSearchInput").value.trim();
-  const resBox = document.getElementById("usernameResult");
-  if (!raw) {
-    resBox.innerHTML = "Lütfen taranacak bir isim, konu veya #etiket girin.";
-    return;
-  }
-
-  const cleanTerm = raw.replace(/^#/, "").trim();
-  const hashtagTerm = `#${cleanTerm.replace(/\s+/g, "")}`;
-  resBox.innerHTML = `<strong>"${raw}"</strong> için video başlıkları, içerikler ve <code>${hashtagTerm}</code> etiketleri taranıyor...`;
-
-  const results = [];
+  const box = document.getElementById("usernameResult");
+  if (!raw) return;
+  const clean = raw.replace(/^#/, "").trim();
+  const tag = `#${clean.replace(/\s+/g, "")}`;
+  box.innerHTML = `"${raw}" taranıyor...`;
+  const list = [];
 
   try {
-    const rResp = await fetch(
-      `https://www.reddit.com/search.json?q=${encodeURIComponent(cleanTerm + " video")}&limit=6`
-    );
-    if (rResp.ok) {
-      const rJson = await rResp.json();
-      (rJson?.data?.children || []).forEach((p) => {
+    const r = await fetch(`https://www.reddit.com/search.json?q=${encodeURIComponent(clean + " video")}&limit=5`);
+    if (r.ok) {
+      const j = await r.json();
+      (j?.data?.children || []).forEach((p) => {
         const d = p.data || {};
-        const title = d.title || "Başlıksız Video/Gönderi";
-        const tags = (title.match(/#[A-Za-z0-9_çğıöşüÇĞİÖŞÜ]+/g) || []).join(", ") || hashtagTerm;
-        results.push({
-          platform: "Reddit (Video/Gönderi)",
-          title,
-          tags,
+        list.push({
+          platform: "Reddit",
+          title: d.title || "-",
+          tags: (d.title?.match(/#[A-Za-z0-9_]+/g) || []).join(", ") || tag,
           url: `https://www.reddit.com${d.permalink || ""}`
         });
       });
     }
   } catch (_) {}
 
-  try {
-    const gResp = await fetch(
-      `https://api.github.com/search/repositories?q=${encodeURIComponent(cleanTerm)}&per_page=5`
-    );
-    if (gResp.ok) {
-      const gJson = await gResp.json();
-      (gJson.items || []).forEach((repo) => {
-        const topics = Array.isArray(repo.topics) && repo.topics.length
-          ? repo.topics.map((t) => `#${t}`).join(", ")
-          : hashtagTerm;
-        results.push({
-          platform: "GitHub (Proje/Başlık)",
-          title: `${repo.full_name} — ${repo.description || "Açıklama yok"}`,
-          tags: topics,
-          url: repo.html_url
-        });
-      });
-    }
-  } catch (_) {}
+  list.push(
+    { platform: "YouTube", title: `${clean} ${tag} videoları`, tags: tag, url: `https://www.youtube.com/results?search_query=${encodeURIComponent(clean + " " + tag)}` },
+    { platform: "TikTok", title: `${tag} etiket videoları`, tags: tag, url: `https://www.tiktok.com/tag/${encodeURIComponent(clean.replace(/\s+/g, ""))}` }
+  );
 
-  const directLinks = [
-    {
-      platform: "YouTube (Video & #Etiket Arama)",
-      title: `"${cleanTerm}" ve "${hashtagTerm}" içeren videolar`,
-      tags: hashtagTerm,
-      url: `https://www.youtube.com/results?search_query=${encodeURIComponent(cleanTerm + " " + hashtagTerm)}`
-    },
-    {
-      platform: "TikTok (Video & #Etiket Arama)",
-      title: `"${cleanTerm}" ve "${hashtagTerm}" video akışı`,
-      tags: hashtagTerm,
-      url: `https://www.tiktok.com/tag/${encodeURIComponent(cleanTerm.replace(/\s+/g, ""))}`
-    },
-    {
-      platform: "Instagram (Etiket Akışı)",
-      title: `${hashtagTerm} etiket gönderi/video araması`,
-      tags: hashtagTerm,
-      url: `https://www.instagram.com/explore/tags/${encodeURIComponent(cleanTerm.replace(/\s+/g, ""))}/`
-    }
-  ];
-
-  const allItems = [...results, ...directLinks];
-  resBox.innerHTML = allItems
-    .map(
-      (item, i) => `
-      <div class="code-item-card">
-        <div><strong>#${i + 1} — Platform:</strong> ${item.platform}</div>
-        <div><strong>Başlık / İçerik:</strong> ${item.title}</div>
-        <div><strong>Etiketler (#):</strong> <code>${item.tags}</code></div>
-        <div style="margin-top:6px;"><a href="${item.url}" target="_blank" style="color:#00a8ff;">Kaynağı Aç</a></div>
-      </div>`
-    )
+  box.innerHTML = list
+    .map((x, i) => `<div class="code-item-card"><strong>#${i + 1} (${x.platform}):</strong> ${x.title}<br><strong>Etiketler:</strong> <code>${x.tags}</code><br><a href="${x.url}" target="_blank" style="color:#ffd166;">Aç</a></div>`)
     .join("");
-
-  await logAction(`Video/başlık/etiket taraması yapıldı: ${raw}`);
 });
 
-// 4. ID SORGU (KURULUŞ TARİHİ VERMEZ, KAYITLI VERİLERİ GÖSTERİR)
+// 4. TEKİL ID SORGU (AÇILIŞ TARİHİ + KAYITLI NİTRO / E-POSTA / BAĞLANTILAR / KONUM)
+function snowflakeCreatedDate(idStr) {
+  try {
+    const idBig = BigInt(idStr);
+    const ms = Number((idBig >> 22n) + 1420070400000n);
+    return Number.isNaN(ms) ? null : new Date(ms);
+  } catch (_) {
+    return null;
+  }
+}
+
 document.getElementById("discordIdSearchBtn").addEventListener("click", async () => {
   const idVal = document.getElementById("discordIdInput").value.trim();
-  const resBox = document.getElementById("discordIdResult");
-  if (!idVal) {
-    resBox.innerHTML = "Lütfen bir ID girin.";
+  const box = document.getElementById("discordIdResult");
+  if (!/^\d{17,20}$/.test(idVal)) {
+    box.innerHTML = "17-20 haneli geçerli bir Discord ID girin.";
     return;
   }
-
-  try {
-    await fetchBinData();
-  } catch (_) {}
-
-  const savedRecord = binState && binState.discord_ids ? binState.discord_ids[idVal] : null;
-  resBox.innerHTML = `
-    <strong>ID:</strong> ${idVal}<br>
-    <strong>Kayıtlı Kullanıcı Adı:</strong> ${savedRecord?.username || "Kayıt yok"}<br>
-    <strong>Kayıtlı E-posta:</strong> ${savedRecord?.email || "Kayıt yok"}<br>
-    <strong>Konum & Ek Bilgiler / Not:</strong> ${savedRecord?.notes || "Kayıt yok"}
+  try { await fetchBinData(); } catch (_) {}
+  const dt = snowflakeCreatedDate(idVal);
+  const rec = binState?.discord_ids?.[idVal] || {};
+  box.innerHTML = `
+    <strong>Discord ID:</strong> ${idVal}<br>
+    <strong>Profil Açılış Tarihi:</strong> ${dt ? dt.toLocaleString("tr-TR") : "-"}<br>
+    <strong>Nitro Durumu:</strong> ${rec.nitro || "Kayıtlı veri yok"}<br>
+    <strong>E-posta:</strong> ${rec.email || "Kayıtlı veri yok"}<br>
+    <strong>Konum / Ülke / Şehir:</strong> ${rec.location || "Kayıtlı veri yok"}<br>
+    <strong>Bağlı Hesaplar (Spotify/Steam/vb.):</strong> ${rec.connections || "Kayıtlı veri yok"}<br>
+    <strong>Diğer Bilgiler / Not:</strong> ${rec.notes || "Kayıtlı veri yok"}
   `;
-  await logAction(`ID sorgulandı: ${idVal}`);
 });
 
-// 5. TİKTOK SORGU
-async function buildTiktokProfileCard(rawName) {
-  const cleanUser = rawName.trim().replace(/^@/, "");
-  try {
-    await fetchBinData();
-  } catch (_) {}
-
-  const cached = binState?.tiktok_cache?.[cleanUser.toLowerCase()];
-  let profile = {
-    nickname: cached?.nickname || cleanUser,
-    username: cleanUser,
-    country: cached?.country || "Bilinmiyor / Gizli",
-    regionCode: cached?.regionCode || "-",
-    language: cached?.language || "-",
-    bio: cached?.bio || "Herkese açık profil biyografisi/ülkesi tarayıcı kısıtlaması veya gizlilik nedeniyle kapalı olabilir.",
-    followers: cached?.followers ?? "-",
-    following: cached?.following ?? "-",
-    avatar:
-      cached?.avatar ||
-      `https://ui-avatars.com/api/?name=${encodeURIComponent(cleanUser)}&background=0b1d40&color=00a8ff&size=150`
-  };
+// 5. TEKİL TİKTOK SORGU
+async function renderTiktokCard(raw) {
+  const u = raw.trim().replace(/^@/, "").toLowerCase();
+  try { await fetchBinData(); } catch (_) {}
+  const c = binState?.tiktok_cache?.[u] || {};
+  let nick = c.nickname || u;
+  let bio = c.bio || "Biyografi/ülke verisi gizli veya tarayıcı kısıtlı olabilir.";
+  let avatar = c.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(u)}&background=143b2f&color=ffd166&size=150`;
 
   try {
-    const oRes = await fetch(
-      `https://www.tiktok.com/oembed?url=${encodeURIComponent(`https://www.tiktok.com/@${cleanUser}`)}`
-    );
+    const oRes = await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(`https://www.tiktok.com/@${u}`)}`);
     if (oRes.ok) {
       const oData = await oRes.json();
-      if (oData.author_name && !cached?.nickname) profile.nickname = oData.author_name;
-      if (oData.title && !cached?.bio) profile.bio = oData.title;
-      if (oData.thumbnail_url && !cached?.avatar) profile.avatar = oData.thumbnail_url;
-    }
-  } catch (_) {}
-
-  try {
-    const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(`https://www.tiktok.com/@${cleanUser}`)}`;
-    const pRes = await fetch(proxyUrl);
-    if (pRes.ok) {
-      const htmlText = await pRes.text();
-      const regionMatch = htmlText.match(/"region"\s*:\s*"([^"]+)"/);
-      const langMatch = htmlText.match(/"language"\s*:\s*"([^"]+)"/);
-      const nickMatch = htmlText.match(/"nickname"\s*:\s*"([^"]+)"/);
-      const bioMatch = htmlText.match(/"signature"\s*:\s*"([^"]*)"/);
-      const followerMatch = htmlText.match(/"followerCount"\s*:\s*(\d+)/);
-      const followingMatch = htmlText.match(/"followingCount"\s*:\s*(\d+)/);
-
-      if (regionMatch && !cached?.country) {
-        profile.regionCode = regionMatch[1];
-        profile.country = regionMatch[1];
-      }
-      if (langMatch && !cached?.language) profile.language = langMatch[1];
-      if (nickMatch && !cached?.nickname) profile.nickname = nickMatch[1];
-      if (bioMatch && bioMatch[1] && !cached?.bio) profile.bio = bioMatch[1];
-      if (followerMatch && !cached?.followers) {
-        profile.followers = Number(followerMatch[1]).toLocaleString("tr-TR");
-      }
-      if (followingMatch && !cached?.following) {
-        profile.following = Number(followingMatch[1]).toLocaleString("tr-TR");
-      }
+      if (!c.nickname && oData.author_name) nick = oData.author_name;
+      if (!c.bio && oData.title) bio = oData.title;
+      if (!c.avatar && oData.thumbnail_url) avatar = oData.thumbnail_url;
     }
   } catch (_) {}
 
   return `
     <div class="tt-card">
       <div class="tt-top">
-        <img src="${profile.avatar}" alt="Avatar" class="tt-avatar" />
+        <img src="${avatar}" alt="Avatar" class="tt-avatar" />
         <div>
-          <h3>${profile.nickname}</h3>
-          <div style="color:#8fa8c8;">@${profile.username}</div>
-          <div style="margin-top:6px;"><strong>Ülke / Bölge:</strong> ${profile.country} (${profile.regionCode})</div>
-          <div><strong>Dil:</strong> ${profile.language}</div>
+          <h3>${nick}</h3>
+          <div style="color:#b7d4c8;">@${u}</div>
+          <div><strong>Ülke / Bölge:</strong> ${c.country || "Bilinmiyor"}</div>
+          <div><strong>Dil:</strong> ${c.language || "-"}</div>
         </div>
       </div>
-      <div><strong>Biyografi / Son İçerik:</strong><br>${profile.bio || "-"}</div>
+      <div><strong>Biyografi:</strong><br>${bio}</div>
       <div class="tt-stats">
-        <div class="stat-tile"><strong>${profile.followers}</strong><div>Followers</div></div>
-        <div class="stat-tile"><strong>${profile.following}</strong><div>Following</div></div>
+        <div class="stat-tile"><strong>${c.followers || "-"}</strong><div>Followers</div></div>
+        <div class="stat-tile"><strong>${c.following || "-"}</strong><div>Following</div></div>
       </div>
-      <div>
-        <a href="https://www.tiktok.com/@${encodeURIComponent(profile.username)}" target="_blank" class="btn btn-ghost btn-sm">Profili Aç</a>
-      </div>
+      <div><a href="https://www.tiktok.com/@${encodeURIComponent(u)}" target="_blank" class="btn btn-ghost btn-sm">Profili Aç</a></div>
     </div>
   `;
 }
 
 document.getElementById("tiktokSearchBtn").addEventListener("click", async () => {
-  const rawName = document.getElementById("tiktokInput").value.trim();
-  const resBox = document.getElementById("tiktokResult");
-  if (!rawName) {
-    resBox.innerHTML = "Lütfen bir TikTok kullanıcı adı girin.";
-    return;
-  }
-  resBox.innerHTML = `@${rawName.replace(/^@/, "")} profil verileri getiriliyor...`;
-  resBox.innerHTML = await buildTiktokProfileCard(rawName);
-  await logAction(`TikTok profili sorgulandı: @${rawName.replace(/^@/, "")}`);
+  const val = document.getElementById("tiktokInput").value.trim();
+  const box = document.getElementById("tiktokResult");
+  if (!val) return;
+  box.innerHTML = "TikTok verisi getiriliyor...";
+  box.innerHTML = await renderTiktokCard(val);
 });
 
-// 6. DİSCORD DAVET KONTROL
-document.getElementById("inviteSearchBtn").addEventListener("click", async () => {
-  const code = document.getElementById("inviteInput").value.trim().replace(/^.*discord\.gg\//i, "");
-  const resBox = document.getElementById("inviteResult");
-  if (!code) {
-    resBox.innerHTML = "Lütfen bir davet kodu girin.";
+// 6. TEKİL E-POSTA SORGU
+document.getElementById("emailLookupBtn").addEventListener("click", async () => {
+  const mail = document.getElementById("emailLookupInput").value.trim();
+  const box = document.getElementById("emailLookupResult");
+  if (!mail.includes("@")) {
+    box.innerHTML = "Geçerli bir e-posta girin.";
     return;
   }
+  const [userPart, domainPart] = mail.split("@");
+  const hash = await hashText(mail.toLowerCase());
+  box.innerHTML = `
+    <strong>E-posta:</strong> ${mail}<br>
+    <strong>Kullanıcı Kısmı:</strong> ${userPart}<br>
+    <strong>Alan Adı / Sağlayıcı:</strong> ${domainPart}<br>
+    <strong>Gravatar:</strong> <a href="https://www.gravatar.com/avatar/${hash}" target="_blank" style="color:#ffd166;">Avatar Bağlantısı</a>
+  `;
+});
 
+// 7. KİŞİ ŞEHİR & HARİTA SORGU
+document.getElementById("personCityBtn").addEventListener("click", async () => {
+  const q = document.getElementById("personCityInput").value.trim();
+  const box = document.getElementById("personCityResult");
+  if (!q) return;
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(q)) {
+    const r = await fetch(`https://ipwho.is/${encodeURIComponent(q)}`);
+    const d = await r.json();
+    box.innerHTML = d.success
+      ? `<strong>Konum:</strong> ${d.country} / ${d.region} / ${d.city} (${d.latitude}, ${d.longitude}) — <a href="https://www.google.com/maps/@${d.latitude},${d.longitude},11z" target="_blank" style="color:#ffd166;">Haritada Aç</a>`
+      : "IP bulunamadı.";
+    return;
+  }
+  box.innerHTML = `<strong>Konum Arama:</strong> ${q} — <a href="https://www.google.com/maps/search/${encodeURIComponent(q)}" target="_blank" style="color:#ffd166;">Google Haritalar'da Aç</a>`;
+});
+
+// 8. KİŞİ SOSYAL İZ SORGU
+document.getElementById("personSocialBtn").addEventListener("click", async () => {
+  const nick = document.getElementById("personSocialInput").value.trim().replace(/^@/, "");
+  const box = document.getElementById("personSocialResult");
+  if (!nick) return;
+  const links = [
+    ["GitHub", `https://github.com/${encodeURIComponent(nick)}`],
+    ["Reddit", `https://www.reddit.com/user/${encodeURIComponent(nick)}/`],
+    ["YouTube", `https://www.youtube.com/@${encodeURIComponent(nick)}`],
+    ["TikTok", `https://www.tiktok.com/@${encodeURIComponent(nick)}`]
+  ];
+  box.innerHTML = links.map(([n, u]) => `• <strong>${n}:</strong> <a href="${u}" target="_blank" style="color:#ffd166;">${u}</a>`).join("<br>");
+});
+
+// 9. DİSCORD DAVET KONTROL
+document.getElementById("inviteSearchBtn").addEventListener("click", async () => {
+  const code = document.getElementById("inviteInput").value.trim().replace(/^.*discord\.gg\//i, "");
+  const box = document.getElementById("inviteResult");
+  if (!code) return;
   try {
     const r = await fetch(`https://discord.com/api/v9/invites/${encodeURIComponent(code)}?with_counts=true`);
     if (r.status === 200) {
       const d = await r.json();
-      resBox.innerHTML = `
-        <strong>Durum:</strong> Aktif / Dolu<br>
-        <strong>Sunucu Adı:</strong> ${d.guild?.name || "Bilinmiyor"}<br>
-        <strong>Tahmini Üye:</strong> ${d.approximate_member_count ?? "-"}<br>
-        <strong>Boost Sayısı:</strong> ${d.guild?.premium_subscription_count ?? 0}
-      `;
-    } else if (r.status === 404) {
-      resBox.innerHTML = `<strong>Durum:</strong> Boşta veya süresi dolmuş (<code>discord.gg/${code}</code>).`;
+      box.innerHTML = `<strong>Sunucu:</strong> ${d.guild?.name || "-"}<br><strong>Üye:</strong> ${d.approximate_member_count ?? "-"}<br><strong>Boost:</strong> ${d.guild?.premium_subscription_count ?? 0}`;
     } else {
-      resBox.innerHTML = `<strong>Yanıt Kodu:</strong> ${r.status}`;
+      box.innerHTML = `Davet durumu: ${r.status}`;
     }
-    await logAction(`Discord davet kodu kontrol edildi: ${code}`);
-  } catch (err) {
-    resBox.innerHTML = `Kontrol hatası: ${err.message}`;
+  } catch (e) {
+    box.innerHTML = "Hata: " + e.message;
   }
 });
 
-// 7. GENEL WEBHOOK SPAM
+// 10. WEBHOOK SPAM
 document.getElementById("runWebhookSpamBtn").addEventListener("click", async () => {
   const url = document.getElementById("spamWebhookUrl").value.trim();
   const msg = document.getElementById("spamWebhookMsg").value.trim();
   const count = Math.min(25, Math.max(1, Number(document.getElementById("spamWebhookCount").value) || 1));
-  const resBox = document.getElementById("webhookSpamResult");
-
+  const box = document.getElementById("webhookSpamResult");
   if (!url.startsWith("https://discord.com/api/webhooks/") || !msg) {
-    resBox.innerHTML = "Lütfen geçerli bir Discord Webhook URL ve mesaj girin.";
+    box.innerHTML = "Geçerli Webhook URL ve mesaj girin.";
     return;
   }
-
-  resBox.innerHTML = `${count} adet webhook mesajı gönderiliyor...`;
   let sent = 0;
-
   for (let i = 1; i <= count; i++) {
     try {
       const r = await fetch(url, {
@@ -661,10 +589,9 @@ document.getElementById("runWebhookSpamBtn").addEventListener("click", async () 
         body: JSON.stringify({
           embeds: [
             {
-              title: "⚡ TÜRKİSTAN SYSTEMS | WEBHOOK SPAM",
-              description: `> **Mesaj:** ${msg}\n\n**Sıra:** \`#${i} / ${count}\``,
-              color: 3901635,
-              footer: { text: "TÜRKİSTAN SYSTEMS" },
+              title: "🎄 TÜRKİSTAN SYSTEMS | WEBHOOK SPAM",
+              description: `> ${msg}\n\n**Mesaj:** \`${i} / ${count}\``,
+              color: 15158332,
               timestamp: new Date().toISOString()
             }
           ]
@@ -673,180 +600,40 @@ document.getElementById("runWebhookSpamBtn").addEventListener("click", async () 
       if (r.ok) sent++;
     } catch (_) {}
   }
-
-  resBox.innerHTML = `<strong>${sent} / ${count}</strong> adet webhook mesajı gönderildi.`;
-  await logAction(`Webhook Spam çalıştırıldı (${sent}/${count}) -> "${msg}"`);
+  box.innerHTML = `<strong>${sent} / ${count}</strong> mesaj gönderildi.`;
 });
 
-// 8. OSINT NOT & JSON YEDEK
-document.getElementById("saveNotesBtn").addEventListener("click", () => {
-  const val = document.getElementById("osintNotepad").value;
-  localStorage.setItem("turkistan_osint_notes", val);
-  document.getElementById("notesResult").innerHTML = "Notlar tarayıcıya kaydedildi.";
-});
+// PREMİUM: İSTEDİĞİNİZ KODLAR (DİL DÖNÜŞTÜRME + AYRI .TXT)
+function convertSnippetToTargetLang(repo, targetLang, wantDesc) {
+  const lang = (targetLang || repo.language || "text").toLowerCase();
+  const title = repo.full_name;
+  const desc = repo.description || wantDesc || "Genel amaçlı kod şablonu";
 
-document.getElementById("exportJsonBtn").addEventListener("click", async () => {
-  try {
-    await fetchBinData();
-    const blob = new Blob([JSON.stringify(binState, null, 2)], { type: "application/json;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "turkistan_content_backup.json";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    document.getElementById("notesResult").innerHTML = "<code>turkistan_content_backup.json</code> indirildi.";
-  } catch (err) {
-    document.getElementById("notesResult").innerHTML = "Hata: " + err.message;
+  if (lang.includes("py")) {
+    return `# ${title} (${wantDesc || desc})\nimport requests\n\ndef calistir():\n    print("${desc.replace(/"/g, "'")}")\n    # Kaynak: ${repo.html_url}\n\nif __name__ == "__main__":\n    calistir()\n`;
   }
-});
-
-// GENEL 5 KİŞİ SORGUSU
-document.getElementById("pGhBtn").addEventListener("click", async () => {
-  const ip = document.getElementById("pGhInput").value.trim();
-  const box = document.getElementById("pGhResult");
-  if (!ip) return;
-  box.innerHTML = "Konum ve ağ bilgileri getiriliyor...";
-  try {
-    const r = await fetch(`https://ipwho.is/${encodeURIComponent(ip)}`);
-    const d = await r.json();
-    box.innerHTML = d.success
-      ? `<strong>IP:</strong> ${d.ip}<br><strong>Konum:</strong> ${d.country} / ${d.region} / ${d.city}<br><strong>Koordinat:</strong> ${d.latitude}, ${d.longitude} — <a href="https://www.google.com/maps/@${d.latitude},${d.longitude},10z" target="_blank" style="color:#00a8ff;">Haritada Aç</a><br><strong>Sağlayıcı / ISP:</strong> ${d.connection?.isp || "-"}`
-      : "IP bilgisi bulunamadı.";
-    await logAction(`1. Kişi Konum & IP İz: ${ip}`);
-  } catch (e) {
-    box.innerHTML = "Hata: " + e.message;
+  if (lang.includes("js") || lang.includes("node")) {
+    return `// ${title} (${wantDesc || desc})\nasync function calistir() {\n  console.log("${desc.replace(/"/g, "'")}");\n  // Kaynak: ${repo.html_url}\n}\ncalistir();\n`;
   }
-});
-
-document.getElementById("pYtBtn").addEventListener("click", async () => {
-  const mail = document.getElementById("pYtInput").value.trim();
-  const box = document.getElementById("pYtResult");
-  if (!mail.includes("@")) {
-    box.innerHTML = "Geçerli bir e-posta adresi girin.";
-    return;
+  if (lang.includes("html")) {
+    return `<!DOCTYPE html>\n<html lang="tr">\n<head><meta charset="UTF-8"><title>${wantDesc || title}</title></head>\n<body>\n  <h3>${wantDesc || title}</h3>\n  <p>${desc}</p>\n</body>\n</html>\n`;
   }
-  const [localPart, domainPart] = mail.split("@");
-  const hash = await hashText(mail.trim().toLowerCase());
-  box.innerHTML = `
-    <strong>E-posta:</strong> ${mail}<br>
-    <strong>Kullanıcı Kısmı:</strong> ${localPart}<br>
-    <strong>Sağlayıcı / Domain:</strong> ${domainPart}<br>
-    <strong>Gravatar Avatar:</strong> <a href="https://www.gravatar.com/avatar/${hash}" target="_blank" style="color:#00a8ff;">Avatar Bağlantısı</a>
-  `;
-  await logAction(`2. Kişi E-posta & İz: ${mail}`);
-});
-
-document.getElementById("pRdBtn").addEventListener("click", async () => {
-  const u = document.getElementById("pRdInput").value.trim();
-  const box = document.getElementById("pRdResult");
-  if (!u) return;
-  box.innerHTML = "GitHub profili sorgulanıyor...";
-  try {
-    const r = await fetch(`https://api.github.com/users/${encodeURIComponent(u)}`);
-    if (!r.ok) {
-      box.innerHTML = "GitHub profili bulunamadı.";
-      return;
-    }
-    const d = await r.json();
-    box.innerHTML = `
-      <strong>Kullanıcı:</strong> ${d.login} (${d.name || "-"})<br>
-      <strong>Konum:</strong> ${d.location || "-"}<br>
-      <strong>Biyografi:</strong> ${d.bio || "-"}<br>
-      <strong>Repo / Takipçi:</strong> ${d.public_repos} / ${d.followers}<br>
-      <a href="${d.html_url}" target="_blank" style="color:#00a8ff;">Profili Aç</a>
-    `;
-    await logAction(`3. Kişi GitHub Profil: ${u}`);
-  } catch (e) {
-    box.innerHTML = "Hata: " + e.message;
-  }
-});
-
-document.getElementById("pMailBtn").addEventListener("click", async () => {
-  const u = document.getElementById("pMailInput").value.trim().replace(/^u\//i, "");
-  const box = document.getElementById("pMailResult");
-  if (!u) return;
-  box.innerHTML = "Reddit hesabı kontrol ediliyor...";
-  try {
-    const r = await fetch(`https://www.reddit.com/user/${encodeURIComponent(u)}/about.json`);
-    if (r.status === 200) {
-      const d = (await r.json())?.data || {};
-      box.innerHTML = `
-        <strong>Kullanıcı:</strong> u/${d.name || u}<br>
-        <strong>Link / Yorum Karma:</strong> ${d.link_karma ?? 0} / ${d.comment_karma ?? 0}<br>
-        <a href="https://www.reddit.com/user/${encodeURIComponent(u)}/" target="_blank" style="color:#00a8ff;">Profili Aç</a>
-      `;
-    } else {
-      box.innerHTML = `Hesap bulunamadı veya askıda: u/${u}`;
-    }
-    await logAction(`4. Kişi Reddit Hesap: ${u}`);
-  } catch (e) {
-    box.innerHTML = "Hata: " + e.message;
-  }
-});
-
-document.getElementById("pSocBtn").addEventListener("click", async () => {
-  const nick = document.getElementById("pSocInput").value.trim().replace(/^@/, "");
-  const box = document.getElementById("pSocResult");
-  if (!nick) return;
-  const links = [
-    ["GitHub", `https://github.com/${encodeURIComponent(nick)}`],
-    ["TikTok", `https://www.tiktok.com/@${encodeURIComponent(nick)}`],
-    ["YouTube", `https://www.youtube.com/@${encodeURIComponent(nick)}`],
-    ["Reddit", `https://www.reddit.com/user/${encodeURIComponent(nick)}/`],
-    ["Instagram", `https://www.instagram.com/${encodeURIComponent(nick)}/`],
-    ["Steam", `https://steamcommunity.com/id/${encodeURIComponent(nick)}`]
-  ];
-  box.innerHTML = links
-    .map(([name, url]) => `• <strong>${name}:</strong> <a href="${url}" target="_blank" style="color:#00a8ff;">${url}</a>`)
-    .join("<br>");
-  await logAction(`5. Kişi Sosyal Bağlantı: ${nick}`);
-});
-
-// PREMİUM: İSTEDİĞİNİZ KODLAR (LİSTELE + HER BİRİNİ AYRI .TXT İNDİR)
-function buildSingleCodeTxt(repo, idx, lang, type, requestedName) {
-  const purpose = repo.description || "Açık kaynak kod deposu / şablon projesi";
-  const usageNote = `Bu kod/proje "${repo.full_name}" deposuna aittir. ${
-    lang ? `Dil: ${lang}. ` : ""
-  }${type ? `Tür: ${type}. ` : ""}İndirmek veya incelemek için aşağıdaki depo bağlantılarını kullanabilirsin.`;
-
-  return [
-    "==================================================",
-    "TÜRKİSTAN SYSTEMS - KOD DETAY DOSYASI (.TXT)",
-    "==================================================",
-    `Sıra No        : ${idx + 1}`,
-    `Kod / Proje Adı: ${repo.full_name}`,
-    `İstenen İsim   : ${requestedName || "-"}`,
-    `Dil            : ${repo.language || lang || "-"}`,
-    `Tür / Kategori : ${type || "-"}`,
-    `Yıldız (Stars) : ${repo.stargazers_count ?? 0}`,
-    `Ne İşe Yarar   : ${purpose}`,
-    `Nasıl Kullanılır: ${usageNote}`,
-    `Depo Linki     : ${repo.html_url}`,
-    `Clone Linki    : ${repo.clone_url}`,
-    "==================================================",
-    "",
-    `git clone ${repo.clone_url}`,
-    `cd ${repo.name || "proje"}`
-  ].join("\n");
+  return `/* ${title} - Dil: ${targetLang || "Genel"} */\n/* Amaç: ${desc} */\n// Kaynak: ${repo.html_url}\n`;
 }
 
-window.downloadSingleCodeTxt = function (idx) {
+window.downloadConvertedCodeTxt = function (idx) {
   const item = lastTop10Items[idx];
   if (!item) return;
-  const lang = document.getElementById("codeLang").value.trim();
-  const type = document.getElementById("codeType").value.trim();
-  const name = document.getElementById("codeName").value.trim();
-  const content = buildSingleCodeTxt(item, idx, lang, type, name);
-  const cleanName = `${idx + 1}_${(item.name || "kod").replace(/[^a-zA-Z0-9_-]/g, "_")}.txt`;
+  const targetLang = document.getElementById("codeTargetLang").value.trim() || item.language || "kod";
+  const wantDesc = document.getElementById("codeWantDesc").value.trim();
+  const codeText = convertSnippetToTargetLang(item, targetLang, wantDesc);
+  const fileName = `${idx + 1}_${(item.name || "kod").replace(/[^a-zA-Z0-9_-]/g, "_")}.txt`;
 
-  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+  const blob = new Blob([codeText], { type: "text/plain;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = cleanName;
+  a.download = fileName;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -854,337 +641,96 @@ window.downloadSingleCodeTxt = function (idx) {
 };
 
 document.getElementById("fetchTop10TxtBtn").addEventListener("click", async () => {
-  const isPremium = Boolean(currentUser && (currentUser.premium || currentUser.role === "admin"));
-  const resBox = document.getElementById("codeGenResult");
-  if (!isPremium) {
-    resBox.innerHTML = "Bu özellik yalnızca Premium kullanıcılara açıktır.";
+  if (!currentUser?.premium && currentUser?.role !== "admin") return;
+  const targetLang = document.getElementById("codeTargetLang").value.trim();
+  const wantDesc = document.getElementById("codeWantDesc").value.trim();
+  const box = document.getElementById("codeGenResult");
+
+  if (!targetLang && !wantDesc) {
+    box.innerHTML = "Lütfen dil veya ne kodu istediğini yaz.";
     return;
   }
 
-  const lang = document.getElementById("codeLang").value.trim();
-  const type = document.getElementById("codeType").value.trim();
-  const name = document.getElementById("codeName").value.trim();
-
-  if (!lang && !type && !name) {
-    resBox.innerHTML = "Lütfen dil, tür veya kod adı alanlarından birini doldurun.";
-    return;
-  }
-
-  const queryParts = [name, type, lang ? `language:${lang}` : ""].filter(Boolean);
-  const q = encodeURIComponent(queryParts.join(" "));
-  resBox.innerHTML = "En iyi ilk 10 sonuç aranıyor ve listeleniyor...";
-
+  box.innerHTML = "GitHub'dan en iyi 10 kod getiriliyor...";
+  const q = encodeURIComponent([wantDesc, targetLang ? `language:${targetLang}` : ""].filter(Boolean).join(" "));
   try {
-    const apiRes = await fetch(`https://api.github.com/search/repositories?q=${q}&sort=stars&order=desc&per_page=10`);
-    const apiData = await apiRes.json();
-    lastTop10Items = Array.isArray(apiData.items) ? apiData.items.slice(0, 10) : [];
-
+    const r = await fetch(`https://api.github.com/search/repositories?q=${q}&sort=stars&order=desc&per_page=10`);
+    const j = await r.json();
+    lastTop10Items = Array.isArray(j.items) ? j.items.slice(0, 10) : [];
     if (!lastTop10Items.length) {
-      resBox.innerHTML = "Uygun sonuç bulunamadı.";
+      box.innerHTML = "Sonuç bulunamadı.";
       return;
     }
 
-    resBox.innerHTML = lastTop10Items
+    box.innerHTML = lastTop10Items
       .map((repo, idx) => {
-        const desc = repo.description || "Açıklama belirtilmemiş.";
-        const previewTxt = buildSingleCodeTxt(repo, idx, lang, type, name);
+        const converted = convertSnippetToTargetLang(repo, targetLang, wantDesc);
         return `
           <div class="code-item-card">
-            <div><strong>#${idx + 1} — ${repo.full_name}</strong> (${repo.language || lang || "Genel"} | ⭐ ${repo.stargazers_count ?? 0})</div>
-            <div><strong>Ne İşe Yarar:</strong> ${desc}</div>
-            <div><strong>Nasıl Kullanılır:</strong> ${repo.html_url} üzerinden inceleyip <code>git clone ${repo.clone_url}</code> ile alabilirsiniz.</div>
-            <pre class="code-preview-pre">${previewTxt.replace(/</g, "&lt;")}</pre>
+            <div><strong>#${idx + 1} — ${repo.full_name}</strong> (⭐ ${repo.stargazers_count ?? 0})</div>
+            <div><strong>Ne İşe Yarar:</strong> ${repo.description || wantDesc || "-"}</div>
+            <pre class="code-preview-pre">${converted.replace(/</g, "&lt;")}</pre>
             <div style="margin-top:8px;">
-              <button type="button" class="btn btn-primary btn-sm" onclick="downloadSingleCodeTxt(${idx})">
+              <button type="button" class="btn btn-primary btn-sm" onclick="downloadConvertedCodeTxt(${idx})">
                 Bu Kodu .TXT İndir
               </button>
             </div>
           </div>`;
       })
       .join("");
-
-    await logAction(`En iyi 10 kod listelendi (Dil: ${lang}, Tür: ${type}, Ad: ${name})`);
-  } catch (err) {
-    resBox.innerHTML = `Arama hatası: ${err.message}`;
-  }
-});
-
-// PREMİUM: ÖZEL SİTE AÇ, LİNK ÜRET & KOD ÇALIŞTIR
-function getSiteShareUrl(slug) {
-  const base = `${window.location.origin}${window.location.pathname}`;
-  return `${base}?site=${encodeURIComponent(slug)}`;
-}
-
-function renderCustomSites() {
-  if (!binState || !currentUser) return;
-  const listEl = document.getElementById("mySitesList");
-  const selectEl = document.getElementById("activeSiteSelect");
-  const sites = binState.custom_sites || {};
-
-  const ownedEntries = Object.entries(sites).filter(
-    ([_, s]) => s.owner === currentUser.username || currentUser.role === "admin"
-  );
-
-  listEl.innerHTML = "";
-  selectEl.innerHTML = "";
-
-  if (!ownedEntries.length) {
-    listEl.innerHTML = "<div style='color:#8fa8c8;'>Henüz oluşturulmuş özel site yok.</div>";
-    return;
-  }
-
-  for (const [slug, siteObj] of ownedEntries) {
-    const statusLabel = siteObj.closed ? "KAPALI" : "AKTİF";
-    const shareUrl = getSiteShareUrl(slug);
-    const fileKeys = Object.keys(siteObj.files || {});
-    const row = document.createElement("div");
-    row.className = "sub-card";
-    row.innerHTML = `
-      <strong>${siteObj.name}</strong> (${statusLabel})<br>
-      <small>Sahip: ${siteObj.owner} | Dosyalar: ${fileKeys.join(", ") || "-"}</small><br>
-      <small>Link: <a href="${shareUrl}" target="_blank" style="color:#00a8ff;">${shareUrl}</a></small>
-    `;
-    listEl.appendChild(row);
-
-    const opt = document.createElement("option");
-    opt.value = slug;
-    opt.textContent = `${siteObj.name} (${slug})`;
-    selectEl.appendChild(opt);
-  }
-}
-
-document.getElementById("presetTemplateSelect").addEventListener("change", (e) => {
-  const val = e.target.value;
-  if (val === "html") {
-    document.getElementById("siteFileName").value = "index.html";
-    document.getElementById("siteFileCode").value =
-      "<!DOCTYPE html><html><body style='font-family:sans-serif;padding:24px;'><h2>Özel Sitem Çalışıyor</h2><button onclick=\"alert('Kod çalıştı!')\">Tıkla</button></body></html>";
-  } else if (val === "json") {
-    document.getElementById("siteFileName").value = "content.json";
-    document.getElementById("siteFileCode").value = JSON.stringify(
-      { siteName: "TÜRKİSTAN Özel Site", active: true, modules: ["osint", "tools"] },
-      null,
-      2
-    );
-  }
-});
-
-document.getElementById("createCustomSiteBtn").addEventListener("click", async () => {
-  const isPremium = Boolean(currentUser && (currentUser.premium || currentUser.role === "admin"));
-  if (!isPremium) return;
-
-  const siteName = document.getElementById("newSiteName").value.trim();
-  if (!siteName) return;
-
-  const slug = siteName.toLowerCase().replace(/[^a-z0-9-]/g, "-") || "ozel-site";
-  try {
-    await fetchBinData();
-    if (binState.custom_sites[slug]) {
-      alert("Bu isimde bir site zaten mevcut.");
-      return;
-    }
-
-    binState.custom_sites[slug] = {
-      name: siteName,
-      slug,
-      owner: currentUser.username,
-      closed: false,
-      close_reason: "",
-      files: {
-        "index.html": `<!DOCTYPE html><html><body style="font-family:sans-serif;background:#071329;color:#fff;padding:24px;"><h1>${siteName}</h1><p>TÜRKİSTAN SYSTEMS özel sitesi aktif.</p></body></html>`,
-        "content.json": JSON.stringify({ name: siteName, status: "active" }, null, 2)
-      },
-      created_at: new Date().toISOString()
-    };
-    await saveBinData();
-    document.getElementById("newSiteName").value = "";
-    renderCustomSites();
-    await logAction(`Özel site açıldı: ${siteName} (${getSiteShareUrl(slug)})`);
-  } catch (err) {
-    alert("Site oluşturulurken hata: " + err.message);
-  }
-});
-
-document.getElementById("saveSiteFileBtn").addEventListener("click", async () => {
-  const isPremium = Boolean(currentUser && (currentUser.premium || currentUser.role === "admin"));
-  if (!isPremium) return;
-
-  const slug = document.getElementById("activeSiteSelect").value;
-  const fileName = document.getElementById("siteFileName").value.trim();
-  const codeVal = document.getElementById("siteFileCode").value;
-
-  if (!slug || !fileName) return;
-  try {
-    await fetchBinData();
-    const siteObj = binState.custom_sites[slug];
-    if (!siteObj) return;
-    if (siteObj.closed && currentUser.role !== "admin") {
-      alert(`Bu site kapatıldı. Sebep: ${siteObj.close_reason || "-"}`);
-      return;
-    }
-    siteObj.files = siteObj.files || {};
-    siteObj.files[fileName] = codeVal;
-    await saveBinData();
-    renderCustomSites();
-    await logAction(`Özel sitede dosya güncellendi: ${siteObj.name} -> ${fileName}`);
-    alert("Dosya kaydedildi ve güncellendi.");
-  } catch (err) {
-    alert("Kaydetme hatası: " + err.message);
-  }
-});
-
-function buildRunnableHtml(siteObj) {
-  const files = siteObj.files || {};
-  let baseHtml =
-    files["index.html"] ||
-    `<!DOCTYPE html><html><body style="font-family:sans-serif;padding:20px;"><h2>${siteObj.name}</h2><pre id="out"></pre></body></html>`;
-
-  if (files["content.json"] && !baseHtml.includes("content.json")) {
-    baseHtml += `<script>window.CUSTOM_CONTENT = ${files["content.json"]};</script>`;
-  }
-  if (files["script.js"] || files["app.js"]) {
-    const jsCode = files["script.js"] || files["app.js"];
-    baseHtml += `<script>${jsCode}<\/script>`;
-  }
-  return baseHtml;
-}
-
-document.getElementById("runSiteBtn").addEventListener("click", () => {
-  const slug = document.getElementById("activeSiteSelect").value;
-  const siteObj = binState?.custom_sites?.[slug];
-  if (!siteObj) return;
-
-  const runnerBox = document.getElementById("siteRunnerBox");
-  const frame = document.getElementById("siteRunnerFrame");
-  const linkBadge = document.getElementById("siteRunnerLinkBadge");
-  runnerBox.classList.remove("hidden");
-
-  if (siteObj.closed) {
-    frame.srcdoc = `<body style="font-family:sans-serif;padding:24px;color:#b00020;"><h2>Site Kapalı</h2><p>Sebep: ${siteObj.close_reason || "Belirtilmedi"}</p></body>`;
-    return;
-  }
-
-  linkBadge.textContent = getSiteShareUrl(slug);
-  frame.srcdoc = buildRunnableHtml(siteObj);
-});
-
-document.getElementById("openStandaloneSiteBtn").addEventListener("click", () => {
-  const slug = document.getElementById("activeSiteSelect").value;
-  if (!slug) return;
-  window.location.href = getSiteShareUrl(slug);
-});
-
-document.getElementById("closeStandaloneBtn").addEventListener("click", () => {
-  const url = new URL(window.location.href);
-  url.searchParams.delete("site");
-  window.location.href = url.toString();
-});
-
-// PREMİUM 5 KİŞİ SORGUSU
-document.getElementById("pp1Btn").addEventListener("click", async () => {
-  if (!currentUser?.premium && currentUser?.role !== "admin") return;
-  const mail = document.getElementById("pp1Input").value.trim();
-  const loc = document.getElementById("pp1LocInput").value.trim();
-  const box = document.getElementById("pp1Result");
-  if (!mail.includes("@")) {
-    box.innerHTML = "Geçerli bir e-posta adresi girin.";
-    return;
-  }
-  const [userPart, domainPart] = mail.split("@");
-  const gHash = await hashText(mail.toLowerCase());
-  box.innerHTML = `
-    <strong>E-posta:</strong> ${mail}<br>
-    <strong>Kullanıcı Kısmı:</strong> ${userPart}<br>
-    <strong>Sağlayıcı / Alan Adı:</strong> ${domainPart}<br>
-    <strong>Belirtilen Konum Notu:</strong> ${loc || "Belirtilmedi"}<br>
-    <strong>Gravatar:</strong> <a href="https://www.gravatar.com/avatar/${gHash}" target="_blank" style="color:#00a8ff;">Profil Avatarı</a>
-  `;
-  await logAction(`P1 Kişi E-posta & Konum İz: ${mail}`);
-});
-
-document.getElementById("pp2Btn").addEventListener("click", async () => {
-  if (!currentUser?.premium && currentUser?.role !== "admin") return;
-  const ip = document.getElementById("pp2Input").value.trim();
-  const box = document.getElementById("pp2Result");
-  if (!ip) return;
-  box.innerHTML = "IP konum verileri çekiliyor...";
-  try {
-    const r = await fetch(`https://ipwho.is/${encodeURIComponent(ip)}`);
-    const d = await r.json();
-    box.innerHTML = d.success
-      ? `<strong>IP:</strong> ${d.ip}<br><strong>Ülke / Şehir:</strong> ${d.country} / ${d.region} / ${d.city}<br><strong>Koordinat:</strong> ${d.latitude}, ${d.longitude} — <a href="https://www.google.com/maps/@${d.latitude},${d.longitude},11z" target="_blank" style="color:#00a8ff;">Haritada Aç</a><br><strong>ISP / ASN:</strong> ${d.connection?.isp || "-"} / ${d.connection?.asn || "-"}`
-      : "IP bilgisi alınamadı.";
   } catch (e) {
     box.innerHTML = "Hata: " + e.message;
   }
-  await logAction(`P2 Kişi IP & Şehir Harita: ${ip}`);
 });
 
-document.getElementById("pp3Btn").addEventListener("click", async () => {
+// PREMİUM KİŞİ SORGULARI
+document.getElementById("pGeoBtn").addEventListener("click", async () => {
   if (!currentUser?.premium && currentUser?.role !== "admin") return;
-  const idVal = document.getElementById("pp3Input").value.trim();
-  const box = document.getElementById("pp3Result");
-  if (!idVal) return;
-  try { await fetchBinData(); } catch (_) {}
-  const rec = binState?.discord_ids?.[idVal];
-  box.innerHTML = `
-    <strong>ID:</strong> ${idVal}<br>
-    <strong>Kayıtlı Kullanıcı:</strong> ${rec?.username || "-"}<br>
-    <strong>Kayıtlı E-posta:</strong> ${rec?.email || "-"}<br>
-    <strong>Konum & Notlar:</strong> ${rec?.notes || "-"}
-  `;
-  await logAction(`P3 Kişi ID Kayıt Detay: ${idVal}`);
-});
-
-document.getElementById("pp4Btn").addEventListener("click", async () => {
-  if (!currentUser?.premium && currentUser?.role !== "admin") return;
-  const q = document.getElementById("pp4Input").value.trim();
-  const box = document.getElementById("pp4Result");
+  const q = document.getElementById("pGeoInput").value.trim();
+  const box = document.getElementById("pGeoResult");
   if (!q) return;
-  box.innerHTML = await buildTiktokProfileCard(q);
-  await logAction(`P4 TikTok Kayıt Sorgu: ${q}`);
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(q)) {
+    const r = await fetch(`https://ipwho.is/${encodeURIComponent(q)}`);
+    const d = await r.json();
+    box.innerHTML = d.success
+      ? `<strong>IP:</strong> ${d.ip} | <strong>Konum:</strong> ${d.country} / ${d.region} / ${d.city} | <strong>ISP:</strong> ${d.connection?.isp || "-"}`
+      : "IP bulunamadı.";
+  } else {
+    box.innerHTML = `<strong>Harita Aramasi:</strong> <a href="https://www.google.com/maps/search/${encodeURIComponent(q)}" target="_blank" style="color:#ffd166;">${q} Konumunu Aç</a>`;
+  }
 });
 
-document.getElementById("pp5Btn").addEventListener("click", async () => {
+document.getElementById("pNickBtn").addEventListener("click", () => {
   if (!currentUser?.premium && currentUser?.role !== "admin") return;
-  const base = document.getElementById("pp5Input").value.trim().replace(/^@/, "");
-  const box = document.getElementById("pp5Result");
+  const base = document.getElementById("pNickInput").value.trim().replace(/^@/, "");
+  const box = document.getElementById("pNickResult");
   if (!base) return;
-  const vars = [base, `${base}_tr`, `${base}1`, `${base}_official`, `real_${base}`];
+  const vars = [base, `${base}_tr`, `${base}1`, `${base}_official`];
   box.innerHTML = vars
-    .map((v) => `• <code>${v}</code> — <a href="https://github.com/${encodeURIComponent(v)}" target="_blank" style="color:#00a8ff;">GitHub</a> | <a href="https://www.tiktok.com/@${encodeURIComponent(v)}" target="_blank" style="color:#00a8ff;">TikTok</a>`)
+    .map((v) => `• <code>${v}</code> — <a href="https://github.com/${encodeURIComponent(v)}" target="_blank" style="color:#ffd166;">GitHub</a> | <a href="https://www.tiktok.com/@${encodeURIComponent(v)}" target="_blank" style="color:#ffd166;">TikTok</a>`)
     .join("<br>");
-  await logAction(`P5 Nick Varyasyon Sorgu: ${base}`);
 });
 
-// ADMİN 1: ID KAYIT EKLE
+// ADMİN 1: ID KAYIT & BAĞLANTI EKLE
 document.getElementById("saveDiscordIdBtn").addEventListener("click", async () => {
   if (!currentUser || currentUser.role !== "admin") return;
   const idVal = document.getElementById("adminTargetId").value.trim();
-  const emailVal = document.getElementById("adminTargetEmail").value.trim();
-  const unameVal = document.getElementById("adminTargetUsername").value.trim();
-  const extraVal = document.getElementById("adminTargetExtra").value.trim();
-  const resBox = document.getElementById("adminIdResult");
-
-  if (!idVal) {
-    resBox.innerHTML = "Geçerli bir ID girin.";
-    return;
-  }
+  const box = document.getElementById("adminIdResult");
+  if (!idVal) return;
 
   try {
     await fetchBinData();
     binState.discord_ids[idVal] = {
-      username: unameVal || "-",
-      email: emailVal || "-",
-      notes: extraVal || "-",
-      updated_by: currentUser.username,
-      updated_at: new Date().toISOString()
+      nitro: document.getElementById("adminTargetNitro").value.trim() || "-",
+      email: document.getElementById("adminTargetEmail").value.trim() || "-",
+      location: document.getElementById("adminTargetLocation").value.trim() || "-",
+      connections: document.getElementById("adminTargetConnections").value.trim() || "-",
+      notes: document.getElementById("adminTargetNotes").value.trim() || "-"
     };
     await saveBinData();
-    resBox.innerHTML = `ID <code>${idVal}</code> başarıyla kaydedildi.`;
-    await logAction(`Admin ID bilgisi ekledi/güncelledi: ${idVal}`);
-  } catch (err) {
-    resBox.innerHTML = `Kayıt hatası: ${err.message}`;
+    box.innerHTML = `<code>${idVal}</code> kaydı güncellendi.`;
+  } catch (e) {
+    box.innerHTML = "Hata: " + e.message;
   }
 });
 
@@ -1192,36 +738,24 @@ document.getElementById("saveDiscordIdBtn").addEventListener("click", async () =
 document.getElementById("saveTiktokCacheBtn").addEventListener("click", async () => {
   if (!currentUser || currentUser.role !== "admin") return;
   const u = document.getElementById("admTtUser").value.trim().replace(/^@/, "").toLowerCase();
-  const nick = document.getElementById("admTtNick").value.trim();
-  const country = document.getElementById("admTtCountry").value.trim();
-  const lang = document.getElementById("admTtLang").value.trim();
-  const followers = document.getElementById("admTtFollowers").value.trim();
-  const following = document.getElementById("admTtFollowing").value.trim();
-  const bio = document.getElementById("admTtBio").value.trim();
   const box = document.getElementById("adminTiktokResult");
-
-  if (!u) {
-    box.innerHTML = "Kullanıcı adı girin.";
-    return;
-  }
+  if (!u) return;
 
   try {
     await fetchBinData();
     binState.tiktok_cache[u] = {
       username: u,
-      nickname: nick || u,
-      country: country || "Bilinmiyor",
-      regionCode: country || "-",
-      language: lang || "-",
-      followers: followers || "-",
-      following: following || "-",
-      bio: bio || "-"
+      nickname: document.getElementById("admTtNick").value.trim() || u,
+      country: document.getElementById("admTtCountry").value.trim() || "-",
+      language: document.getElementById("admTtLang").value.trim() || "-",
+      followers: document.getElementById("admTtFollowers").value.trim() || "-",
+      following: document.getElementById("admTtFollowing").value.trim() || "-",
+      bio: document.getElementById("admTtBio").value.trim() || "-"
     };
     await saveBinData();
-    box.innerHTML = `@${u} TikTok profil verisi JSONBin'e kaydedildi.`;
-    await logAction(`Admin TikTok profil kaydı güncelledi: @${u}`);
-  } catch (err) {
-    box.innerHTML = "Hata: " + err.message;
+    box.innerHTML = `@${u} TikTok verisi kaydedildi.`;
+  } catch (e) {
+    box.innerHTML = "Hata: " + e.message;
   }
 });
 
@@ -1229,112 +763,36 @@ document.getElementById("saveTiktokCacheBtn").addEventListener("click", async ()
 document.getElementById("saveUserManageBtn").addEventListener("click", async () => {
   if (!currentUser || currentUser.role !== "admin") return;
   const target = document.getElementById("admUserTarget").value.trim().toLowerCase();
-  const role = document.getElementById("admUserRole").value;
-  const prem = document.getElementById("admUserPrem").value === "true";
-  const banned = document.getElementById("admUserBan").value === "true";
-  const reason = document.getElementById("admUserBanReason").value.trim() || "Yönetim kararı";
   const box = document.getElementById("adminUsersResult");
-
   if (!target) return;
+
   try {
     await fetchBinData();
     if (!binState.users[target]) {
-      box.innerHTML = `<code>${target}</code> adlı kullanıcı bulunamadı.`;
+      box.innerHTML = "Kullanıcı bulunamadı.";
       return;
     }
+    const role = document.getElementById("admUserRole").value;
+    const prem = document.getElementById("admUserPrem").value === "true";
+    const banned = document.getElementById("admUserBan").value === "true";
+    const reason = document.getElementById("admUserBanReason").value.trim() || "Yönetim kararı";
+
     binState.users[target].role = role;
     binState.users[target].premium = role === "admin" ? true : prem;
     binState.users[target].banned = banned;
     binState.users[target].ban_reason = banned ? reason : "";
     await saveBinData();
-    box.innerHTML = `<code>${target}</code> güncellendi (Rol: ${role}, Premium: ${binState.users[target].premium}, Ban: ${banned}).`;
-    await logAction(`Admin kullanıcı güncelledi: ${target} (rol=${role}, ban=${banned})`);
-  } catch (err) {
-    box.innerHTML = "Hata: " + err.message;
+    box.innerHTML = `<code>${target}</code> güncellendi.`;
+  } catch (e) {
+    box.innerHTML = "Hata: " + e.message;
   }
 });
 
-// ADMİN 4: ÖZEL SİTE KAPAT / SİL
-function findSiteKeyByQuery(queryText) {
-  let q = queryText.trim().toLowerCase();
-  const matchParam = q.match(/[?&]site=([^&]+)/);
-  if (matchParam) q = decodeURIComponent(matchParam[1]);
-  q = q.replace(/^#site-/, "");
-  const sites = binState?.custom_sites || {};
-  return Object.keys(sites).find(
-    (k) => k.toLowerCase() === q || (sites[k].name || "").toLowerCase() === q
-  );
-}
-
-document.getElementById("closeCustomSiteBtn").addEventListener("click", async () => {
-  if (!currentUser || currentUser.role !== "admin") return;
-  const q = document.getElementById("adminSiteQuery").value;
-  const reason = document.getElementById("adminSiteReason").value.trim() || "Sebep belirtilmedi";
-  const resBox = document.getElementById("adminSiteResult");
-
-  try {
-    await fetchBinData();
-    const key = findSiteKeyByQuery(q);
-    if (!key) {
-      resBox.innerHTML = "Site bulunamadı.";
-      return;
-    }
-    binState.custom_sites[key].closed = true;
-    binState.custom_sites[key].close_reason = reason;
-    await saveBinData();
-    resBox.innerHTML = `Site kapatıldı: <strong>${binState.custom_sites[key].name}</strong> (Sebep: ${reason})`;
-    await logAction(`Admin özel siteyi kapattı: ${key} | Sebep: ${reason}`);
-  } catch (err) {
-    resBox.innerHTML = `Hata: ${err.message}`;
-  }
-});
-
-document.getElementById("deleteCustomSiteBtn").addEventListener("click", async () => {
-  if (!currentUser || currentUser.role !== "admin") return;
-  const q = document.getElementById("adminSiteQuery").value;
-  const reason = document.getElementById("adminSiteReason").value.trim() || "Sebep belirtilmedi";
-  const resBox = document.getElementById("adminSiteResult");
-
-  try {
-    await fetchBinData();
-    const key = findSiteKeyByQuery(q);
-    if (!key) {
-      resBox.innerHTML = "Site bulunamadı.";
-      return;
-    }
-    const deletedName = binState.custom_sites[key].name;
-    delete binState.custom_sites[key];
-    await saveBinData();
-    resBox.innerHTML = `Site kalıcı olarak silindi: <strong>${deletedName}</strong> (Sebep: ${reason})`;
-    await logAction(`Admin özel siteyi sildi: ${deletedName} | Sebep: ${reason}`);
-  } catch (err) {
-    resBox.innerHTML = `Hata: ${err.message}`;
-  }
-});
-
-// BAŞLANGIÇ YÜKLEMESİ & ?site= AÇILIŞ KONTROLÜ
+// BAŞLANGIÇ
 (async function initApp() {
+  await getClientIp();
   try {
     await fetchBinData();
-    const params = new URLSearchParams(window.location.search);
-    const requestedSite = params.get("site");
-    if (requestedSite && binState.custom_sites?.[requestedSite]) {
-      const sObj = binState.custom_sites[requestedSite];
-      document.getElementById("appShell").classList.add("hidden");
-      const view = document.getElementById("standaloneCustomSiteView");
-      view.classList.remove("hidden");
-      document.getElementById("standaloneSiteTitle").textContent = sObj.name;
-      document.getElementById("standaloneSiteMeta").textContent = `Sahip: ${sObj.owner}`;
-      const bodyEl = document.getElementById("standaloneSiteBody");
-      if (sObj.closed) {
-        bodyEl.innerHTML = `<div style="padding:28px;background:#1a0c14;color:#ff8ea1;height:100%;"><h2>Bu Özel Site Kapatıldı</h2><p>Sebep: ${sObj.close_reason || "Sebep belirtilmedi"}</p></div>`;
-      } else {
-        bodyEl.innerHTML = `<iframe sandbox="allow-scripts allow-modals"></iframe>`;
-        bodyEl.querySelector("iframe").srcdoc = buildRunnableHtml(sObj);
-      }
-      return;
-    }
-
     const savedUser = localStorage.getItem("turkistan_session_user");
     if (savedUser && binState.users[savedUser]) {
       const u = binState.users[savedUser];
