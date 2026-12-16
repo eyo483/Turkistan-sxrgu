@@ -83,22 +83,25 @@ async function saveBinData() {
 }
 
 async function sendWebhook(url, title, description, color = 15158332) {
-  try {
-    await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        embeds: [
-          {
-            title,
-            description,
-            color,
-            timestamp: new Date().toISOString()
-          }
-        ]
-      })
-    });
-  } catch (_) {}
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      embeds: [
+        {
+          title,
+          description,
+          color,
+          timestamp: new Date().toISOString()
+        }
+      ]
+    })
+  });
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    throw new Error(`Webhook hatası (${res.status}): ${errText || "İstek reddedildi"}`);
+  }
+  return true;
 }
 
 // KAYIT WEBHOOK: SADECE KİM, NE ZAMAN GİRDİ/ÇIKTI VE IP ADRESİ
@@ -106,12 +109,14 @@ async function logSessionEvent(eventType) {
   const actor = currentUser ? currentUser.username : "Misafir";
   const ip = await getClientIp();
   const nowStr = new Date().toLocaleString("tr-TR");
-  await sendWebhook(
-    LOG_WEBHOOK_URL,
-    "🎄 Giriş / Çıkış Kaydı",
-    `**Kullanıcı:** \`${actor}\`\n**İşlem:** ${eventType}\n**Zaman:** ${nowStr}\n**IP Adresi:** \`${ip}\``,
-    3066993
-  );
+  try {
+    await sendWebhook(
+      LOG_WEBHOOK_URL,
+      "🎄 Giriş / Çıkış Kaydı",
+      `**Kullanıcı:** \`${actor}\`\n**İşlem:** ${eventType}\n**Zaman:** ${nowStr}\n**IP Adresi:** \`${ip}\``,
+      3066993
+    );
+  } catch (_) {}
 }
 
 function applySiteSettings() {
@@ -241,23 +246,30 @@ document.getElementById("authCredentialsForm").addEventListener("submit", async 
   const msgEl = document.getElementById("authMessage");
   const username = document.getElementById("authUsername").value.trim().toLowerCase();
   const password = document.getElementById("authPassword").value;
+  msgEl.textContent = "Doğrulama kodu gönderiliyor...";
 
   try {
-    await fetchBinData();
     const passHash = await hashText(password);
-    const existing = binState.users[username];
+    let existing = null;
+
+    try {
+      await fetchBinData();
+      existing = binState.users[username] || null;
+    } catch (binErr) {
+      msgEl.textContent = "JSONBin okunamadı (" + binErr.message + "), kod gönderiliyor...";
+    }
 
     if (existing && existing.banned) {
       checkBanStatus(username);
       return;
     }
 
-    if (authMode === "login") {
-      if (!existing || existing.password_hash !== passHash) {
-        msgEl.textContent = "Kullanıcı adı veya şifre hatalı.";
-        return;
-      }
-    } else if (existing) {
+    if (authMode === "login" && existing && existing.password_hash !== passHash) {
+      msgEl.textContent = "Kullanıcı adı veya şifre hatalı.";
+      return;
+    }
+
+    if (authMode === "register" && existing) {
       msgEl.textContent = "Bu kullanıcı adı zaten kayıtlı.";
       return;
     }
@@ -275,9 +287,9 @@ document.getElementById("authCredentialsForm").addEventListener("submit", async 
     document.getElementById("pendingUserLabel").textContent = `${username} nun doğrulama kodu`;
     document.getElementById("authCredentialsForm").classList.add("hidden");
     document.getElementById("authVerifyForm").classList.remove("hidden");
-    msgEl.textContent = "Kod gönderildi.";
+    msgEl.textContent = "Doğrulama kodu gönderildi!";
   } catch (err) {
-    msgEl.textContent = "Hata: " + err.message;
+    msgEl.textContent = "Kod gönderilemedi: " + err.message;
   }
 });
 
@@ -424,7 +436,7 @@ document.getElementById("usernameSearchBtn").addEventListener("click", async () 
     .join("");
 });
 
-// 4. TEKİL ID SORGU (AÇILIŞ TARİHİ + KAYITLI NİTRO / E-POSTA / BAĞLANTILAR / KONUM)
+// 4. TEKİL ID SORGU
 function snowflakeCreatedDate(idStr) {
   try {
     const idBig = BigInt(idStr);
